@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reflex Lab</title>
+<meta name="description" content="离线认知训练：舒尔特方格、Stroop、Go/No-Go、N-back、反应时。记录只留在本机。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reflex Lab">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071e3'/%3E%3Ccircle cx='16' cy='16' r='7.6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-dasharray='38.2 9.6' transform='rotate(-62 16 16)'/%3E%3Ccircle cx='16' cy='16' r='2.7' fill='%23fff'/%3E%3C/svg%3E">
+<script>try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('ft-prefs')).theme || 'auto'; } catch (e) {}</script>
+<style>
+  :root {
+    --bg:#f5f5f7; --surface:#fff; --chrome:rgba(246,246,248,.78); --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.2);
+    --text:#1d1d1f; --text2:#6e6e73; --line:rgba(0,0,0,.1);
+    --accent:#0066d6; --accent-fill:#0071e3; --on-accent:#fff; --glow:rgba(0,113,227,.09);
+    --ok:#1d7f36; --bad:#d70015; --ok-fill:#34c759; --bad-fill:#ff3b30; --go:#1f9d45; --wait:#c9342c;
+    --ink0:#d70015; --ink1:#1d7f36; --ink2:#0064d9; --ink3:#8944ab;
+    /* Glass material for controls: translucent fill, top highlight, hairline edge, soft offset shadow. A web approximation, not an Apple component. */
+    --glass:rgba(255,255,255,.72); --glass-hover:#fff; --hi:rgba(255,255,255,.95); --edge:rgba(0,0,0,.07); --shade:rgba(0,0,0,.2);
+    --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    --ease:cubic-bezier(.16,1,.3,1);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) {
+    --bg:#0a0a0b; --surface:#1c1c1e; --chrome:rgba(28,28,30,.78); --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.36);
+    --text:#f5f5f7; --text2:#a1a1a6; --line:rgba(255,255,255,.12);
+    --accent:#4ba3ff; --glow:rgba(10,132,255,.16); --ok:#30d158; --bad:#ff6961; --ok-fill:#30d158; --bad-fill:#ff453a;
+    --ink0:#ff5a50; --ink1:#30d158; --ink2:#409cff; --ink3:#c77dff;
+    --glass:rgba(255,255,255,.075); --glass-hover:rgba(255,255,255,.13); --hi:rgba(255,255,255,.16); --edge:rgba(255,255,255,.08); --shade:rgba(0,0,0,.6);
+    color-scheme:dark;
+  } }
+  :root:is([data-theme=dark], [data-theme=gold], [data-theme=mono], [data-theme=aimlab], [data-theme=kovaak]) {
+    --bg:#0a0a0b; --surface:#1c1c1e; --chrome:rgba(28,28,30,.78); --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.36);
+    --text:#f5f5f7; --text2:#a1a1a6; --line:rgba(255,255,255,.12);
+    --accent:#4ba3ff; --glow:rgba(10,132,255,.16); --ok:#30d158; --bad:#ff6961; --ok-fill:#30d158; --bad-fill:#ff453a;
+    --ink0:#ff5a50; --ink1:#30d158; --ink2:#409cff; --ink3:#c77dff;
+    --glass:rgba(255,255,255,.075); --glass-hover:rgba(255,255,255,.13); --hi:rgba(255,255,255,.16); --edge:rgba(255,255,255,.08); --shade:rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+  :root[data-theme=gold]   { --bg:#0a0908; --surface:#181613; --chrome:rgba(24,22,19,.8); --text:#f4f1ea; --text2:#a8a294; --accent:#e2c15a; --accent-fill:#d4af37; --on-accent:#15120a; --glow:rgba(212,175,55,.14); }
+  :root[data-theme=mono]   { --bg:#060606; --surface:#151515; --chrome:rgba(21,21,21,.8); --text:#fafafa; --text2:#a3a3a3; --accent:#fafafa; --accent-fill:#f2f2f2; --on-accent:#0a0a0a; --glow:rgba(255,255,255,.07); }
+  :root[data-theme=aimlab] { --bg:#0b111e; --surface:#151e31; --chrome:rgba(21,30,49,.8); --text:#eaf2ff; --text2:#94a3ba; --accent:#3de0d3; --accent-fill:#18d6c8; --on-accent:#03211e; --glow:rgba(24,214,200,.14); }
+  :root[data-theme=kovaak] { --bg:#111111; --surface:#1d1d1d; --chrome:rgba(29,29,29,.8); --text:#f2f2f2; --text2:#a3a3a3; --accent:#ff9442; --accent-fill:#ff7a1a; --on-accent:#1c0d00; --glow:rgba(255,122,26,.14); }
+
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font:400 15px/1.5 var(--font); color:var(--text); background:var(--bg); -webkit-font-smoothing:antialiased;
+         touch-action:manipulation; -webkit-tap-highlight-color:transparent; caret-color:var(--accent); }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(900px 540px at 80% -10%, var(--glow), transparent 70%); }
+  ::selection { background:var(--accent-fill); color:var(--on-accent); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  * { scrollbar-width:thin; scrollbar-color:var(--fill2) transparent; }
+  h1, h2, p, dl, dd { margin:0; }
+  button, select { font:inherit; color:inherit; }
+  svg.ic { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  kbd { font:500 11px/1 var(--font); padding:3px 5px; border-radius:5px; background:var(--fill); color:var(--text2); }
+
+  /* ---- Shell ---- */
+  .app { display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100dvh; }
+  .side { position:sticky; top:0; height:100dvh; overflow-y:auto; display:flex; flex-direction:column; gap:2px; padding:20px 12px;
+          background:var(--chrome); border-right:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:600; font-size:17px; letter-spacing:-.01em; padding:6px 10px 18px; }
+  .logo { width:28px; height:28px; flex:none; border-radius:7px; box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px -8px var(--accent-fill); }
+  .topbrand { display:none; }
+  .side .cap { font-size:12px; color:var(--text2); padding:14px 10px 4px; }
+  .nav { display:flex; align-items:center; gap:10px; width:100%; padding:7px 10px; border:0; border-radius:8px; background:none; text-align:left; cursor:pointer;
+         transition:background .15s, transform .15s var(--ease); }
+  .nav:hover { background:var(--fill); }
+  .nav:active { transform:scale(.98); }
+  .nav[aria-current=page] { background:linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,0) 60%), var(--accent-fill); color:var(--on-accent);
+         box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 8px 18px -10px var(--accent-fill); }
+  .side .today { margin-top:auto; padding:12px 10px 0; font-size:13px; color:var(--text2); font-variant-numeric:tabular-nums; }
+  .side .today b { display:block; color:var(--text); font-size:15px; font-weight:600; }
+
+  main { min-width:0; padding:44px 32px 64px; }
+  .view { display:none; max-width:680px; margin:0 auto; }
+  .view.on { display:block; animation:in .22s var(--ease); }
+  @keyframes in { from { opacity:0; transform:translateY(6px); } }
+  h1 { font-size:28px; line-height:1.2; font-weight:700; letter-spacing:-.022em; text-wrap:balance; }
+  h2 { font-size:17px; font-weight:600; letter-spacing:-.01em; margin:36px 0 10px; }
+  .lede { color:var(--text2); margin-top:6px; max-width:52ch; }
+  .note { color:var(--text2); font-size:13px; line-height:1.55; max-width:68ch; }
+  .banner { margin:0 auto 20px; max-width:680px; padding:10px 14px; border-radius:12px; background:var(--fill2); font-size:13px; }
+
+  .picker, .tabbar { display:none; }
+
+  /* ---- Controls ---- */
+  .controls { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; margin:22px 0 12px; }
+  .field { display:grid; gap:4px; font-size:12px; color:var(--text2); transition:opacity .2s; }
+  select { appearance:none; -webkit-appearance:none; height:36px; padding:0 30px 0 12px; border:0; border-radius:10px; background:var(--glass) no-repeat right 10px center / 10px;
+           background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' fill='none' stroke='%238a8a8e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.5 5 1.5l3 3M2 7.5l3 3 3-3'/%3E%3C/svg%3E");
+           font-size:15px; color:var(--text); cursor:pointer; max-width:100%; }
+  select:hover { background-color:var(--glass-hover); }
+  .grow { flex:1; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:0 16px; border:0; border-radius:10px; background:var(--glass);
+         font-weight:500; cursor:pointer; white-space:nowrap; transition:background .18s, box-shadow .18s, transform .18s var(--ease), opacity .15s, filter .18s; }
+  .btn, select { box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge), 0 1px 2px -1px var(--shade), 0 8px 18px -12px var(--shade);
+         -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); }
+  .btn:hover { background:var(--glass-hover); transform:translateY(-1px); box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge), 0 2px 4px -2px var(--shade), 0 14px 24px -14px var(--shade); }
+  .btn:active { transform:scale(.97); box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge), 0 1px 2px -1px var(--shade); }
+  .btn.primary { background:linear-gradient(rgba(255,255,255,.24), rgba(255,255,255,0) 58%), var(--accent-fill); color:var(--on-accent);
+         box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 0 1px rgba(0,0,0,.08), 0 1px 2px -1px var(--shade), 0 10px 22px -12px var(--accent-fill); }
+  .btn.primary:hover { filter:brightness(1.07); box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 0 1px rgba(0,0,0,.08), 0 2px 4px -2px var(--shade), 0 16px 28px -14px var(--accent-fill); }
+  .btn.primary kbd { background:rgba(127,127,127,.3); color:inherit; }
+  .btn.danger { color:var(--bad); }
+  .btn:disabled { opacity:.38; pointer-events:none; }
+  .themes { display:flex; flex-wrap:wrap; gap:8px; padding:14px 16px; }
+  .theme i { width:16px; height:16px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(127,127,127,.45); }
+  .theme[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--accent-fill), 0 8px 18px -12px var(--shade); }
+
+  /* ---- Drill ---- */
+  .progress { height:3px; border-radius:2px; background:var(--fill); overflow:hidden; margin-bottom:10px; }
+  .progress i { display:block; height:100%; width:0; background:var(--accent-fill); border-radius:2px; transition:width .25s var(--ease); }
+  .stage { position:relative; display:grid; place-items:center; min-height:300px; padding:14px; border-radius:16px; background:var(--surface);
+           user-select:none; -webkit-user-select:none; transition:box-shadow .12s; } /* no background transition: stimulus colour must change in one frame */
+  .stage .idle { color:var(--text2); display:none; }
+  .fresh .stage .idle { display:block; }
+  .stage.ok { box-shadow:inset 0 0 0 3px var(--ok-fill); }
+  .stage.bad { box-shadow:inset 0 0 0 3px var(--bad-fill); }
+  .lede, .note { transition:opacity .2s; }
+  .drill.running .lede, .drill.running .note, .drill.running .field { opacity:.3; }
+  .stage.bad { animation:shake .26s; }
+  @keyframes shake { 20% { transform:translateX(-5px); } 50% { transform:translateX(5px); } 80% { transform:translateX(-3px); } }
+  @keyframes pop { from { transform:scale(.88); } }
+  @keyframes rise { from { opacity:0; transform:translateY(8px); } }
+  .drill.running .field { pointer-events:none; }
+  .status { min-height:24px; margin-top:14px; color:var(--text2); font-variant-numeric:tabular-nums; }
+
+  .grid { display:grid; gap:6px; width:min(100%, 62vh, 520px); }
+  .grid:empty { display:none; }
+  .grid button { aspect-ratio:1; padding:0; border:0; border-radius:12px; background:var(--fill); font-size:clamp(17px, 4.6vmin, 32px); font-weight:600;
+                 font-variant-numeric:tabular-nums; cursor:pointer; transition:background .12s, opacity .2s;
+                 box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge); }
+  .grid button.ok { background:var(--ok-fill); color:#fff; animation:pop .18s var(--ease); }
+  .grid button.bad { background:var(--bad-fill); color:#fff; animation:shake .26s; }
+  .grid button.dim { opacity:.22; }
+  .grid button.hide { visibility:hidden; }
+
+  .word, .letter { font-size:104px; line-height:1; font-weight:700; letter-spacing:-.02em; }
+  .answers { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .answers .btn { height:52px; padding:0 8px; }
+  .answers i { width:12px; height:12px; border-radius:50%; flex:none; }
+  .shape { width:148px; height:148px; }
+  .shape.go { border-radius:50%; background:var(--ok-fill); }
+  .shape.nogo { border-radius:28px; background:var(--bad-fill); }
+  .stage[data-s] { cursor:pointer; }
+  .stage[data-s=wait] { background:var(--wait); color:#fff; }
+  .stage[data-s=go] { background:var(--go); color:#fff; }
+  .stage[data-s=shown] .msg { animation:pop .25s var(--ease); }
+  .stage[data-s=foul], .stage[data-s=shown] { background:var(--fill2); }
+  .msg { font-size:34px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; text-align:center; }
+
+  /* ---- Result ---- */
+  .result { animation:settle .5s var(--ease); }
+  @keyframes settle { from { opacity:0; transform:translateY(10px); filter:blur(6px); } }
+  .result .num { font-size:64px; line-height:1.05; font-weight:700; letter-spacing:-.03em; color:var(--text); font-variant-numeric:tabular-nums; }
+  .result .num small { font-size:17px; font-weight:500; letter-spacing:0; color:var(--text2); margin-left:6px; }
+  .tag { display:inline-block; margin-left:10px; padding:3px 9px; border-radius:99px; background:var(--fill); font-size:12px; font-weight:500; letter-spacing:0; color:var(--text2); vertical-align:middle; }
+  .tag.pb { background:var(--accent-fill); color:var(--on-accent); animation:tagin .5s var(--ease) .3s backwards; }
+  @keyframes tagin { from { opacity:0; transform:scale(.6); } }
+  .result .row { animation:rise .45s var(--ease) backwards; }
+  .result .row:nth-child(1) { animation-delay:.12s; } .result .row:nth-child(2) { animation-delay:.17s; } .result .row:nth-child(3) { animation-delay:.22s; }
+  .result .row:nth-child(4) { animation-delay:.27s; } .result .row:nth-child(5) { animation-delay:.32s; } .result .row:nth-child(n+6) { animation-delay:.37s; }
+
+  /* ---- Lists, records ---- */
+  .list { border-radius:16px; background:var(--surface); overflow:hidden; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:44px; padding:9px 16px; }
+  .row + .row { box-shadow:inset 0 1px 0 var(--line); }
+  .row > span:first-child { color:var(--text2); }
+  .row > :last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  .row em { font-style:normal; color:var(--text2); }
+  .verdict { animation:rise .4s var(--ease); margin-top:22px; font-size:19px; line-height:1.4; font-weight:500; letter-spacing:-.01em; max-width:34em; text-wrap:pretty; }
+  .panel { border-radius:16px; background:var(--surface); padding:14px 12px 8px; }
+  .panel svg { display:block; width:100%; height:auto; overflow:visible; }
+  .c-axis { fill:var(--text2); font:11px var(--font); font-variant-numeric:tabular-nums; }
+  .c-grid { stroke:var(--line); }
+  .c-dot { fill:var(--text2); opacity:.55; }
+  .c-roll { fill:none; stroke:var(--accent-fill); stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; stroke-dasharray:1; animation:draw 1s var(--ease); }
+  @keyframes draw { from { stroke-dashoffset:1; } }
+  .c-trend { fill:none; stroke:var(--text); stroke-width:1.2; stroke-dasharray:4 4; opacity:.6; animation:fade .5s .5s backwards; }
+  @keyframes fade { from { opacity:0; } }
+  .c-bar { fill:var(--accent-fill); opacity:.8; transform-box:fill-box; transform-origin:bottom; animation:grow .5s var(--ease) backwards; animation-delay:calc(var(--i) * 30ms); }
+  @keyframes grow { from { transform:scaleY(0); } }
+  .c-mean { stroke:var(--text); stroke-width:1.2; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 16px; padding:6px 4px 4px; font-size:12px; color:var(--text2); }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { padding:9px 16px; text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { font-size:12px; font-weight:400; color:var(--text2); }
+  tr + tr td { box-shadow:inset 0 1px 0 var(--line); }
+  .empty { padding:44px 24px; text-align:center; color:var(--text2); border-radius:16px; background:var(--surface); margin-top:22px; }
+  .empty b { display:block; color:var(--text); font-size:17px; font-weight:600; margin-bottom:4px; }
+
+  /* ---- Phone ---- */
+  @media (max-width:760px) {
+    .app { display:block; }
+    .side { display:none; }
+    main { padding:14px 16px calc(96px + env(safe-area-inset-bottom)); }
+    .topbrand { display:flex; padding:0 0 12px; }
+    h1 { font-size:26px; }
+    .picker { display:flex; gap:6px; overflow-x:auto; margin:0 -16px 18px; padding:2px 16px; scrollbar-width:none; }
+    .picker::-webkit-scrollbar { display:none; }
+    .picker button { flex:none; height:34px; padding:0 14px; border:0; border-radius:99px; background:var(--glass); font-size:14px; cursor:pointer;
+                     box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge); transition:transform .15s var(--ease); }
+    .picker button:active { transform:scale(.96); }
+    .picker button[aria-current=page] { background:linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,0) 60%), var(--accent-fill); color:var(--on-accent); font-weight:500; }
+    .tabbar { display:grid; grid-template-columns:repeat(3,1fr); position:fixed; inset:auto 0 0; z-index:5; padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+              background:var(--chrome); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-top:1px solid var(--line); }
+    .tabbar button { display:grid; justify-items:center; gap:2px; padding:4px 0; border:0; background:none; font-size:11px; color:var(--text2); cursor:pointer; }
+    .tabbar button[aria-current=page] { color:var(--accent); }
+    .tabbar svg.ic { width:24px; height:24px; transition:transform .15s var(--ease); }
+    .tabbar button:active svg.ic { transform:scale(.86); }
+    .stage { min-height:260px; }
+    .word, .letter { font-size:88px; }
+    .controls .grow { flex-basis:100%; height:0; }
+    .controls .btn { flex:1; }
+    .row { flex-wrap:wrap; gap:2px 16px; }
+    .c-axis { font-size:20px; }
+    .c-dot { r:4px; }
+  }
+  @media (pointer:coarse) {
+    .btn, select { height:44px; }
+    .btn:hover { transform:none; }
+    .btn kbd, .answers kbd, .idle kbd { display:none; }
+  }
+  @media (prefers-reduced-transparency:reduce) { .tabbar { background:var(--bg); } .btn:not(.primary), select { background-color:var(--surface); }
+    .tabbar, .btn, select { -webkit-backdrop-filter:none; backdrop-filter:none; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent-fill)"/><circle cx="16" cy="16" r="7.6" fill="none" stroke="var(--on-accent)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="38.2 9.6" transform="rotate(-62 16 16)"/><circle cx="16" cy="16" r="2.7" fill="var(--on-accent)"/></svg>Reflex Lab</div>
+    <div class="cap">训练</div>
+    <div id="sideDrills"></div>
+    <div class="cap">数据</div>
+    <button class="nav" data-go="stats"><svg class="ic" viewBox="0 0 20 20"><path d="M4 16.5V10M10 16.5V4M16 16.5v-9"/></svg>记录与统计</button>
+    <button class="nav" data-go="settings"><svg class="ic" viewBox="0 0 20 20"><path d="M3.5 6h7.6M14.9 6h1.6M3.5 14h1.1M8.4 14h8.1"/><circle cx="13" cy="6" r="1.9"/><circle cx="6.5" cy="14" r="1.9"/></svg>设置</button>
+    <div class="today" id="today"></div>
+  </aside>
+
+  <main>
+    <div class="brand topbrand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent-fill)"/><circle cx="16" cy="16" r="7.6" fill="none" stroke="var(--on-accent)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="38.2 9.6" transform="rotate(-62 16 16)"/><circle cx="16" cy="16" r="2.7" fill="var(--on-accent)"/></svg>Reflex Lab</div>
+    <div id="banner"></div>
+    <div class="picker" id="picker"></div>
+    <div id="drillViews"></div>
+
+    <section class="view" id="v-stats">
+      <h1>记录与统计</h1>
+      <div class="controls">
+        <label class="field">训练<select id="stDrill"></select></label>
+        <label class="field" id="stCfgWrap">设置<select id="stCfg"></select></label>
+      </div>
+      <div id="stBody"></div>
+    </section>
+
+    <section class="view" id="v-settings">
+      <h1>设置</h1>
+      <h2>外观</h2>
+      <div class="list"><div class="themes" id="themes" role="group" aria-label="主题"></div></div>
+      <h2>快捷键</h2>
+      <div class="list">
+        <div class="row"><span>重新开始</span><button class="btn" data-bind="keyRestart"></button></div>
+        <div class="row"><span>停止</span><button class="btn" data-bind="keyStop"></button></div>
+        <div class="row"><span>作答</span><span><kbd>空格</kbd>，斯特鲁普用 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+      </div>
+      <p class="note" id="bindNote" style="margin-top:8px">点击按键后按下新的键。<kbd>Esc</kbd> 始终可以停止训练。</p>
+      <h2>数据</h2>
+      <div class="list">
+        <div class="row"><span>存储位置</span><span id="storeKind"></span></div>
+        <div class="row"><span>记录总数</span><span id="storeCount"></span></div>
+        <div class="row"><span>备份</span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="btn" id="btnExport">导出</button><button class="btn" id="btnImport">导入</button><input id="fileImport" type="file" accept=".json,application/json" hidden></span></div>
+        <div class="row"><span>清空全部记录</span><button class="btn danger" id="btnClear">清空</button></div>
+      </div>
+      <p class="note" id="dataNote" style="margin-top:8px" aria-live="polite"></p>
+      <p class="note" style="margin-top:8px">记录只保存在这台设备的这个浏览器里，不会上传。换浏览器、清除浏览数据或使用无痕模式会看不到旧记录。导出的备份文件可以在另一台设备上导入。</p>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar">
+  <button data-go="drill"><svg class="ic" viewBox="0 0 20 20"><path d="M11 2.8 4.8 11.2h4.8L9 17.2l6.2-8.4h-4.8z"/></svg>训练</button>
+  <button data-go="stats"><svg class="ic" viewBox="0 0 20 20"><path d="M4 16.5V10M10 16.5V4M16 16.5v-9"/></svg>记录</button>
+  <button data-go="settings"><svg class="ic" viewBox="0 0 20 20"><path d="M3.5 6h7.6M14.9 6h1.6M3.5 14h1.1M8.4 14h8.1"/><circle cx="13" cy="6" r="1.9"/><circle cx="6.5" cy="14" r="1.9"/></svg>设置</button>
+</nav>
+
+<script>
+(async () => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const rnd = n => Math.floor(Math.random() * n), now = () => performance.now();
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---------- Statistics (pure functions, no DOM) ----------
+const S = {
+  mean: a => a.reduce((x, y) => x + y, 0) / a.length,
+  quantile(a, q) { const s = [...a].sort((x, y) => x - y), p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); },
+  median: a => S.quantile(a, 0.5),
+  sd(a) { if (a.length < 2) return NaN; const m = S.mean(a); return Math.sqrt(a.reduce((v, x) => v + (x - m) ** 2, 0) / (a.length - 1)); },
+  // Seeded PRNG (mulberry32) so resampling results are reproducible between page loads.
+  rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; },
+  // Percentile bootstrap 95% confidence interval of the mean.
+  bootCI(a, B = 2000, seed = 1) {
+    const r = S.rng(seed), n = a.length, means = [];
+    for (let b = 0; b < B; b++) { let s = 0; for (let i = 0; i < n; i++) s += a[r() * n | 0]; means.push(s / n); }
+    return [S.quantile(means, 0.025), S.quantile(means, 0.975)];
+  },
+  // Theil-Sen: median of all pairwise slopes, x = session index. Robust to outlier sessions.
+  theilSen(y) {
+    const sl = [];
+    for (let i = 0; i < y.length; i++) for (let j = i + 1; j < y.length; j++) sl.push((y[j] - y[i]) / (j - i));
+    const slope = S.median(sl);
+    return { slope, intercept: S.median(y.map((v, i) => v - slope * i)) };
+  },
+  // Mann-Kendall trend test with tie correction and continuity correction. Two-sided p.
+  mannKendall(y) {
+    const n = y.length; let s = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) s += Math.sign(y[j] - y[i]);
+    const ties = new Map(); y.forEach(v => ties.set(v, (ties.get(v) || 0) + 1));
+    let v = n * (n - 1) * (2 * n + 5); ties.forEach(t => { v -= t * (t - 1) * (2 * t + 5); }); v /= 18;
+    const z = v <= 0 || s === 0 ? 0 : (s - Math.sign(s)) / Math.sqrt(v);
+    return { s, z, p: 2 * (1 - S.normCdf(Math.abs(z))) };
+  },
+  // Two-sided permutation test on the difference of means.
+  permTest(a, b, B = 5000, seed = 2) {
+    const r = S.rng(seed), pool = [...a, ...b], na = a.length, total = pool.reduce((x, y) => x + y, 0);
+    const diff = sa => Math.abs(sa / na - (total - sa) / (pool.length - na)), obs = diff(a.reduce((x, y) => x + y, 0));
+    let hit = 0;
+    for (let k = 0; k < B; k++) {
+      let sa = 0;
+      for (let i = 0; i < na; i++) { const j = i + (r() * (pool.length - i) | 0); [pool[i], pool[j]] = [pool[j], pool[i]]; sa += pool[i]; }
+      if (diff(sa) >= obs - 1e-12) hit++;
+    }
+    return (hit + 1) / (B + 1);
+  },
+  normCdf(z) { // Abramowitz-Stegun 7.1.26, |error| < 1.5e-7
+    const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+    const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return z >= 0 ? 0.5 * (1 + erf) : 0.5 * (1 - erf);
+  },
+  probit(p) { // Acklam's inverse normal CDF, relative error < 1.2e-9
+    const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239],
+          b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+          c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+          d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+    const tail = q => (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    if (p < 0.02425) return tail(Math.sqrt(-2 * Math.log(p)));
+    if (p > 1 - 0.02425) return -tail(Math.sqrt(-2 * Math.log(1 - p)));
+    const q = p - 0.5, r = q * q;
+    return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+  },
+  // Signal-detection sensitivity with the log-linear correction (keeps perfect scores finite).
+  dprime: (hit, miss, fa, cr) => S.probit((hit + 0.5) / (hit + miss + 1)) - S.probit((fa + 0.5) / (fa + cr + 1)),
+};
+
+// ---------- Preferences (small, synchronous; localStorage when available) ----------
+const prefs = { theme: 'auto', keyRestart: 'r', keyStop: 'Delete', last: 'schulte' };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem('ft-prefs') || '{}')); } catch {}
+const setPref = (k, v) => { prefs[k] = v; try { localStorage.setItem('ft-prefs', JSON.stringify(prefs)); } catch {} };
+// [id, label, swatch colours]. The last two are colour schemes in the spirit of aim trainers, not their assets.
+const THEMES = [['auto', '跟随系统', '#f5f5f7', '#1c1c1e'], ['light', '浅色', '#ffffff', '#0071e3'], ['dark', '深色', '#1c1c1e', '#0a84ff'], ['gold', '黑金', '#0a0908', '#d4af37'],
+                ['mono', '黑白', '#060606', '#f2f2f2'], ['aimlab', 'Aim Lab 风格', '#0b111e', '#18d6c8'], ['kovaak', 'KovaaK 风格', '#111111', '#ff7a1a']];
+$('#themes').innerHTML = THEMES.map(([v, label, c1, c2]) => `<button class="btn theme" data-v="${v}"><i style="background:linear-gradient(135deg, ${c1} 50%, ${c2} 50%)"></i>${label}</button>`).join('');
+const applyTheme = () => {
+  if (!THEMES.some(t => t[0] === prefs.theme)) prefs.theme = 'auto';
+  document.documentElement.dataset.theme = prefs.theme;
+  $$('#themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === prefs.theme));
+};
+
+// ---------- Record store: IndexedDB, else localStorage, else memory ----------
+// Row: { id, t: epoch ms, drill, cfg, score, acc, trials?: [ms], ...counts }
+async function openStore() {
+  try {
+    const d = await new Promise((res, rej) => {
+      const r = indexedDB.open('focus-trainer', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('sessions', { keyPath: 'id', autoIncrement: true });
+      r.onsuccess = () => res(r.result);
+      r.onerror = r.onblocked = () => rej(r.error);
+    });
+    const tx = (mode, fn) => new Promise((res, rej) => {
+      const t = d.transaction('sessions', mode), q = fn(t.objectStore('sessions'));
+      t.oncomplete = () => res(q && q.result);
+      t.onerror = t.onabort = () => rej(t.error);
+    });
+    await tx('readonly', s => s.count());
+    return { kind: 'IndexedDB', all: () => tx('readonly', s => s.getAll()),
+             add: rows => tx('readwrite', s => { rows.forEach(r => s.add(r)); }), clear: () => tx('readwrite', s => s.clear()) };
+  } catch {}
+  let mem = [], ls = null;
+  try { localStorage.setItem('ft-probe', '1'); localStorage.removeItem('ft-probe'); ls = localStorage; mem = JSON.parse(ls.getItem('ft-rows') || '[]'); } catch {}
+  const flush = () => { if (ls) ls.setItem('ft-rows', JSON.stringify(mem)); };
+  return { kind: ls ? 'localStorage' : 'memory', all: async () => mem.slice(),
+           add: async rows => { mem.push(...rows); flush(); }, clear: async () => { mem = []; flush(); } };
+}
+const raw = await openStore();
+let rowCache = null; // every result and every records view reads all rows; keep one copy in memory
+const store = { kind: raw.kind, all: async () => rowCache || (rowCache = await raw.all()),
+                add: async rows => { rowCache = null; await raw.add(rows); }, clear: async () => { rowCache = null; await raw.clear(); } };
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+if (store.kind === 'memory') $('#banner').innerHTML =
+  '<p class="banner">这个环境不允许保存数据，本次的成绩在关闭页面后会丢失。请用 Chrome、Edge 或 Safari 直接打开此文件，不要用无痕模式或预览窗口。</p>';
+
+// ---------- Drill definitions ----------
+const INKS = ['红', '绿', '蓝', '紫'];
+const MARK = { keep: '经典', dim: '变暗', hide: '消失' };
+const DR = {
+  schulte: {
+    name: '舒尔特方格', unit: '秒', dp: 2, higher: false,
+    blurb: '按 1、2、3… 的顺序点完所有数字。眼睛盯住中心，用余光去找。',
+    note: '经典玩法里数字点对后不会变化。变暗和消失更容易，成绩分开统计。',
+    icon: '<path d="M3.5 3.5h13v13h-13zM3.5 7.8h13M3.5 12.2h13M7.8 3.5v13M12.2 3.5v13"/>',
+    opts: [{ k: 'size', label: '尺寸', def: 5, vals: [[3, '3 × 3'], [4, '4 × 4'], [5, '5 × 5'], [6, '6 × 6'], [7, '7 × 7']] },
+           { k: 'mark', label: '点对后', def: 'keep', vals: [['keep', '保持不变（经典）'], ['dim', '变暗'], ['hide', '消失']] }],
+    cfg: o => `${o.size}×${o.size} · ${MARK[o.mark]}`,
+    stage: '<div class="grid"></div>',
+    start(r) {
+      const n = +opt('schulte', 'size'), mark = opt('schulte', 'mark'), total = n * n, g = $('.grid', r.stage), t0 = now();
+      let next = 1, errors = 0;
+      g.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+      r.say('找 1');
+      shuffle([...Array(total).keys()]).forEach(i => {
+        const b = document.createElement('button');
+        b.textContent = i + 1;
+        b.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (run !== r || next > total) return;
+          if (i + 1 !== next) { errors++; return flash(b, 'bad'); }
+          if (mark === 'keep') flash(b, 'ok'); else b.classList.add(mark);
+          r.progress(next / total);
+          if (++next > total) return finish(+((now() - t0) / 1000).toFixed(2), total / (total + errors), [['错误', errors + ' 次']], { errors });
+          r.say('找 ' + next);
+        });
+        g.append(b);
+      });
+    },
+  },
+  stroop: {
+    name: '斯特鲁普', unit: '毫秒', higher: false,
+    blurb: '选出字的颜色，忽略字的意思。共 30 题。',
+    note: '键盘：<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> 对应下方四个颜色。成绩是答对题目的反应时间中位数。',
+    icon: '<path d="M10 3c2.8 3.3 4.5 5.7 4.5 8a4.5 4.5 0 0 1-9 0C5.500 8.700 7.200 6.300 10 3z"/>',
+    stage: '<div class="word"></div>',
+    after: `<div class="answers">${INKS.map((n, k) => `<button class="btn" data-ans="${k}"><i style="background:var(--ink${k})"></i>${n}<kbd>${k + 1}</kbd></button>`).join('')}</div>`,
+    start(r) {
+      const N = 30, w = $('.word', r.stage), rts = [];
+      let i = 0, ink = -1, t0 = 0, open = false;
+      const next = () => {
+        if (i === N) return rts.length
+          ? finish(Math.round(S.median(rts)), rts.length / N, [['正确', `${rts.length} / ${N}`]], { trials: rts.map(Math.round) })
+          : abort('没有答对的题，这次不记录。');
+        ink = rnd(4);
+        const word = Math.random() < 0.7 ? (ink + 1 + rnd(3)) % 4 : ink; // 70% of items conflict
+        present(() => { w.textContent = INKS[word]; w.style.color = `var(--ink${ink})`; w.dataset.ink = ink; t0 = now(); open = true; },
+                ts => { if (open) t0 = ts; });
+      };
+      r.answer = (k, t = now()) => {
+        if (!open) return;
+        open = false;
+        if (k === ink) rts.push(Math.max(0, t - t0));
+        flash(r.stage, k === ink ? 'ok' : 'bad');
+        r.progress(++i / N); w.textContent = '';
+        later(next, 380);
+      };
+      r.onKey = (k, t) => { if (k.length === 1 && '1234'.includes(k)) r.answer(+k - 1, t); };
+      later(next, 700);
+    },
+  },
+  gonogo: {
+    name: 'Go/No-Go', unit: '毫秒', higher: false,
+    blurb: '绿色圆形出现时尽快反应。红色方形出现时不要动。共 40 次。',
+    note: '键盘：<kbd>空格</kbd>。也可以点击或轻触上方区域。d′ 衡量你区分两种信号的能力，越高越好。',
+    icon: '<circle cx="10" cy="10" r="6.5"/><path d="m5.4 14.600 9.200-9.200"/>',
+    stage: '<div class="shape"></div>',
+    start(r) {
+      const N = 40, sh = $('.shape', r.stage), hits = [];
+      let i = 0, state = 'wait', t0 = 0, fa = 0, miss = 0, nogo = 0, early = 0;
+      const next = () => {
+        sh.className = 'shape'; state = 'wait';
+        if (i === N) {
+          if (!hits.length) return abort('没有命中，这次不记录。');
+          const cr = nogo - fa, dp = S.dprime(hits.length, miss, fa, cr);
+          return finish(Math.round(S.median(hits)), (hits.length + cr) / N, [['漏按', miss + ' 次'], ['误按', fa + ' 次'], ['抢按', early + ' 次'], ['辨别力 d′', dp.toFixed(2)]],
+                        { trials: hits.map(Math.round), misses: miss, falseAlarms: fa, early, dprime: +dp.toFixed(3) });
+        }
+        later(() => {
+          const kind = Math.random() < 0.75 ? 'go' : 'nogo';
+          if (kind === 'nogo') nogo++;
+          present(() => {
+            state = kind; sh.className = 'shape ' + kind; t0 = now();
+            later(() => { if (state === 'go') miss++; r.progress(++i / N); next(); }, 800);
+          }, ts => { if (state === kind) t0 = ts; });
+        }, 800 + rnd(800));
+      };
+      r.onTap = (t = now()) => {
+        if (state === 'wait') { early++; return flash(r.stage, 'bad'); } // pressed before anything appeared
+        if (state === 'go' && t - t0 < ANTICIPATION) { early++; miss++; flash(r.stage, 'bad'); }
+        else if (state === 'go') { hits.push(t - t0); flash(r.stage, 'ok'); }
+        else if (state === 'nogo') { fa++; flash(r.stage, 'bad'); }
+        else return; // a second press on the same item
+        state = 'done'; sh.className = 'shape';
+      };
+      r.onKey = (k, t) => { if (k === ' ') r.onTap(t); };
+      next();
+    },
+  },
+  nback: {
+    name: 'N-back', unit: '%', higher: true,
+    blurb: '当前字母和 N 个之前的字母相同时反应，不同则不动。',
+    note: '键盘：<kbd>空格</kbd>。也可以点击或轻触上方区域。每个字母显示半秒，间隔 2.5 秒，计分 20 个。',
+    icon: '<rect x="3.500" y="6.500" width="10" height="10" rx="2"/><path d="M7 6.500v-1a2 2 0 0 1 2-2h5.500a2 2 0 0 1 2 2V11a2 2 0 0 1-2 2h-1"/>',
+    opts: [{ k: 'n', label: '难度', def: 2, vals: [[1, '1-back'], [2, '2-back'], [3, '3-back']] }],
+    cfg: o => `${o.n}-back`,
+    stage: '<div class="letter"></div>',
+    start(r) {
+      const n = +opt('nback', 'n'), SCORED = 20, seq = genSeq(n, SCORED + n), el = $('.letter', r.stage);
+      let i = 0, pressed = false, hit = 0, miss = 0, fa = 0, cr = 0;
+      const target = () => i >= n && seq[i] === seq[i - n];
+      const step = () => {
+        if (i === seq.length) {
+          const dp = S.dprime(hit, miss, fa, cr);
+          return finish(Math.round((hit + cr) / SCORED * 100), (hit + cr) / SCORED, [['命中', `${hit} / ${hit + miss}`], ['误按', fa + ' 次'], ['辨别力 d′', dp.toFixed(2)]],
+                        { hits: hit, misses: miss, falseAlarms: fa, dprime: +dp.toFixed(3) });
+        }
+        pressed = false; el.textContent = seq[i]; r.progress(i / seq.length);
+        later(() => { el.textContent = ''; }, 500);
+        later(() => {
+          if (i >= n) { if (target()) pressed ? hit++ : miss++; else pressed ? fa++ : cr++; }
+          i++; step();
+        }, 2500);
+      };
+      r.onTap = () => { if (pressed) return; pressed = true; flash(r.stage, target() ? 'ok' : 'bad'); };
+      r.onKey = k => { if (k === ' ') r.onTap(); };
+      step();
+    },
+  },
+  reaction: {
+    name: '反应速度', unit: '毫秒', higher: false,
+    blurb: '画面变绿的瞬间点击。连续 5 次，取平均值。',
+    note: '键盘：<kbd>空格</kbd>。也可以点击或轻触上方区域。变绿前按下算抢按，该次重来。显示器和浏览器本身有十几毫秒延迟，数值只适合和自己比较。',
+    icon: '<path d="M11 2.800 4.800 11.200h4.800L9 17.200l6.200-8.400h-4.800z"/>',
+    stage: '<div class="msg"></div>',
+    start(r) {
+      const N = 5, m = $('.msg', r.stage), rts = [];
+      let state = '', t0 = 0, fouls = 0, pending = 0, armed = 0;
+      const show = (s, text) => { state = s; r.stage.dataset.s = s; m.textContent = text; };
+      const arm = () => {
+        const id = ++armed; // a foul re-arms; this stops a stale frame from turning the stage green
+        show('wait', '等待变绿');
+        pending = later(() => present(() => { if (id === armed) { show('go', '点击'); t0 = now(); } },
+                                      ts => { if (id === armed && state === 'go') t0 = ts; }), 1500 + Math.random() * 2500);
+      };
+      const done = () => finish(Math.round(S.mean(rts)), null,
+        [['最快', Math.round(Math.min(...rts)) + ' 毫秒'], ['最慢', Math.round(Math.max(...rts)) + ' 毫秒'], ['抢按', fouls + ' 次']], { trials: rts.map(Math.round), fouls });
+      r.onTap = (t = now()) => {
+        if (state === 'wait' || (state === 'go' && t - t0 < ANTICIPATION)) { clearTimeout(pending); armed++; fouls++; show('foul', '太早了'); later(arm, 1100); }
+        else if (state === 'go') {
+          const rt = t - t0; rts.push(rt);
+          show('shown', Math.round(rt) + ' 毫秒'); r.progress(rts.length / N);
+          later(rts.length === N ? done : arm, 1000);
+        }
+      };
+      r.onKey = (k, t) => { if (k === ' ') r.onTap(t); };
+      arm();
+    },
+  },
+};
+const ANTICIPATION = 100; // ms. Nobody reacts to a visual signal faster than this; such a press was a guess.
+const IDS = Object.keys(DR);
+IDS.forEach(id => { DR[id].opts = DR[id].opts || []; });
+
+function genSeq(n, len, rate = 0.3) {
+  const L = 'CHKLQRST', s = [];
+  for (let i = 0; i < len; i++) {
+    if (i >= n && Math.random() < rate) { s.push(s[i - n]); continue; }
+    let c; do c = L[rnd(L.length)]; while (i >= n && c === s[i - n]);
+    s.push(c);
+  }
+  return s;
+}
+
+const opt = (id, k) => { const o = DR[id].opts.find(o => o.k === k), v = prefs[id + '.' + k]; return String(o.vals.some(x => String(x[0]) === String(v)) ? v : o.def); };
+const cfgNow = id => DR[id].cfg ? DR[id].cfg(Object.fromEntries(DR[id].opts.map(o => [o.k, opt(id, o.k)]))) : '';
+// Rows written by the first version have `level` and no `cfg`.
+const cfgOf = r => typeof r.cfg === 'string' ? r.cfg : r.drill === 'schulte' ? `${r.level}×${r.level} · 经典` : r.drill === 'nback' ? `${r.level}-back` : '';
+const fmt = (id, x, extra = 0) => x == null || !isFinite(x) ? '-' : x.toFixed((DR[id].dp || 0) + extra);
+const rowsAll = async () => (await store.all()).map(r => ({ ...r, cfg: cfgOf(r) })).sort((a, b) => a.t - b.t);
+const keyLabel = k => k === ' ' ? '空格' : k.length === 1 ? k.toUpperCase() : k;
+const dayOf = t => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5); // local calendar day number
+const dayLabel = d => new Date(d * 864e5).toISOString().slice(0, 10);
+const flash = (el, cls) => { el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 180); };
+const kv = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
+
+// ---------- Build the drill views ----------
+$('#sideDrills').innerHTML = IDS.map(id => `<button class="nav" data-go="${id}"><svg class="ic" viewBox="0 0 20 20">${DR[id].icon}</svg>${DR[id].name}</button>`).join('');
+$('#picker').innerHTML = IDS.map(id => `<button data-go="${id}">${DR[id].name}</button>`).join('');
+$('#drillViews').innerHTML = IDS.map(id => { const d = DR[id]; return `
+  <section class="view drill fresh" id="v-${id}">
+    <h1>${d.name}</h1>
+    <p class="lede">${d.blurb}</p>
+    <div class="controls">
+      ${d.opts.map(o => `<label class="field">${o.label}<select data-opt="${o.k}">${o.vals.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>`).join('')}
+      <span class="grow"></span>
+      <button class="btn stop" disabled>停止<kbd></kbd></button>
+      <button class="btn primary start"><span>开始</span><kbd></kbd></button>
+    </div>
+    <div class="progress"><i></i></div>
+    <div class="stage">${d.stage}<p class="idle">准备好就开始</p></div>
+    ${d.after || ''}
+    <div class="status" aria-live="polite"></div>
+    <p class="note" style="margin-top:14px">${d.note}</p>
+  </section>`; }).join('');
+
+IDS.forEach(id => {
+  const v = $('#v-' + id), st = $('.stage', v);
+  $('.start', v).onclick = () => start(id);
+  $('.stop', v).onclick = stop;
+  $$('select[data-opt]', v).forEach(s => { s.value = opt(id, s.dataset.opt); s.onchange = () => setPref(id + '.' + s.dataset.opt, s.value); });
+  st.addEventListener('pointerdown', e => { if (run && run.stage === st && run.onTap) { e.preventDefault(); run.onTap(stamp(e)); } });
+  $$('[data-ans]', v).forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if (run && run.answer) run.answer(+b.dataset.ans, stamp(e)); }));
+});
+
+// ---------- Run engine: one active run; start, stop, restart, finish ----------
+let run = null, view = null;
+// Timing. Stimuli are drawn inside an animation frame and their onset is the timestamp of the next frame,
+// which is when the drawn frame reaches the screen. Responses use the event's own hardware timestamp,
+// so a busy main thread does not inflate reaction times.
+const present = (draw, shown) => { const r = run; requestAnimationFrame(() => { if (run !== r) return; draw(); requestAnimationFrame(ts => { if (run === r) shown(ts); }); }); };
+const stamp = e => { const t = e.timeStamp, n = now(); return t > 0 && t <= n && n - t < 500 ? t : n; };
+document.addEventListener('visibilitychange', () => { if (document.hidden && run) abort('页面切到了后台，训练已停止，这次不记录。'); });
+const later = (f, ms) => { const r = run, h = setTimeout(() => { if (run === r) f(); }, ms); r.timers.push(h); return h; };
+function endRun() {
+  if (!run) return;
+  const v = run.v, st = run.stage;
+  run.timers.forEach(clearTimeout); run = null;
+  v.classList.remove('running'); v.classList.add('fresh');
+  $('.start span', v).textContent = '开始'; $('.stop', v).disabled = true;
+  $('.progress i', v).style.width = '0';
+  st.removeAttribute('data-s'); st.classList.remove('ok', 'bad');
+  $$('.grid, .word, .letter, .msg', st).forEach(e => { e.textContent = ''; });
+  $$('.shape', st).forEach(e => { e.className = 'shape'; });
+}
+function start(id) {
+  endRun();
+  if (document.activeElement) document.activeElement.blur(); // so Space answers instead of re-clicking a button
+  const v = $('#v-' + id);
+  run = { id, v, cfg: cfgNow(id), timers: [], stage: $('.stage', v), onKey: null, onTap: null, answer: null,
+          progress: f => { $('.progress i', v).style.width = f * 100 + '%'; }, say: t => { $('.status', v).textContent = t; } };
+  v.classList.remove('fresh'); v.classList.add('running');
+  $('.start span', v).textContent = '重新开始'; $('.stop', v).disabled = false;
+  run.say('');
+  DR[id].start(run);
+}
+function abort(text) { if (!run) return; const v = run.v; endRun(); $('.status', v).textContent = text; }
+function stop() { abort('已停止，这次不记录。'); }
+
+async function finish(score, acc, detail, extra = {}) {
+  const { id, cfg, v } = run, d = DR[id];
+  endRun();
+  let past = [], saved = true;
+  try {
+    past = (await rowsAll()).filter(r => r.drill === id && r.cfg === cfg);
+    await store.add([{ t: Date.now(), drill: id, cfg, score, acc, ...extra }]);
+  } catch { saved = false; }
+  paintToday();
+  if (run && run.v === v) return; // already restarted
+  const ys = past.map(r => r.score), best = ys.length ? (d.higher ? Math.max(...ys) : Math.min(...ys)) : null;
+  const pb = best !== null && (d.higher ? score > best : score < best), prev = ys.slice(-7);
+  $('.status', v).innerHTML = `<div class="result">
+    <div class="num">${fmt(id, score)}<small>${d.unit}</small>${pb ? '<span class="tag pb">新纪录</span>' : best === null ? '<span class="tag">首次记录</span>' : ''}</div>
+    <div class="list" style="margin-top:14px">
+      ${detail.map(([k, val]) => kv(k, val)).join('')}
+      ${best !== null ? kv(pb ? '此前最佳' : '个人最佳', `${fmt(id, best)} ${d.unit}`) : ''}
+      ${prev.length >= 2 ? kv(`此前 ${prev.length} 次平均`, `${fmt(id, S.mean(prev), 1)} ${d.unit}`) : ''}
+      ${cfg ? kv('设置', esc(cfg)) : ''}
+    </div>
+    ${saved ? '' : '<p class="note" style="margin-top:8px">保存失败，这次成绩没有记录。</p>'}
+  </div>`;
+}
+
+// ---------- Navigation ----------
+function go(id) {
+  if (id === 'drill') id = prefs.last in DR ? prefs.last : IDS[0];
+  if (run && run.id !== id) endRun();
+  view = id;
+  const isDrill = id in DR;
+  if (isDrill) setPref('last', id);
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + id));
+  $$('[data-go]').forEach(b => { const g = b.dataset.go; if (g === id || (g === 'drill' && isDrill)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('#picker').style.display = isDrill ? '' : 'none';
+  const pill = $('#picker [aria-current]'); if (pill && pill.offsetParent) pill.scrollIntoView({ inline: 'center', block: 'nearest' });
+  if (id === 'stats') renderStats();
+  if (id === 'settings') renderSettings();
+  scrollTo(0, 0);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+
+// ---------- Keyboard ----------
+let binding = null;
+const BIND_HINT = '点击按键后按下新的键。<kbd>Esc</kbd> 始终可以停止训练。';
+function paintKeys() {
+  $$('.start kbd').forEach(k => { k.textContent = keyLabel(prefs.keyRestart); });
+  $$('.stop kbd').forEach(k => { k.textContent = keyLabel(prefs.keyStop); });
+  $$('[data-bind]').forEach(b => { b.textContent = binding === b.dataset.bind ? '按下新的键…' : keyLabel(prefs[b.dataset.bind]); });
+}
+$$('[data-bind]').forEach(b => { b.onclick = () => { binding = b.dataset.bind; b.blur(); $('#bindNote').innerHTML = BIND_HINT; paintKeys(); }; });
+addEventListener('keydown', e => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (binding) {
+    e.preventDefault();
+    const which = binding, other = which === 'keyRestart' ? 'keyStop' : 'keyRestart';
+    binding = null;
+    if (k === 'Escape') $('#bindNote').innerHTML = BIND_HINT;
+    else if (k === ' ' || '1234'.includes(k) || ['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'Enter', 'CapsLock'].includes(k)) $('#bindNote').textContent = '这个键用于作答或系统操作，不能绑定。请再点一次并换一个键。';
+    else if (k === prefs[other]) $('#bindNote').textContent = '这个键已经绑定到另一个操作。请再点一次并换一个键。';
+    else { setPref(which, k); $('#bindNote').innerHTML = BIND_HINT; }
+    return paintKeys();
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.target.closest('select, input, textarea')) return;
+  // On Mac keyboards the key labelled "delete" sends Backspace.
+  const isStop = k === prefs.keyStop || k === 'Escape' || (prefs.keyStop === 'Delete' && k === 'Backspace');
+  if (run && isStop) { e.preventDefault(); return stop(); }
+  if (view in DR && k === prefs.keyRestart) { e.preventDefault(); return start(view); }
+  if (run && run.onKey) { if (k === ' ') e.preventDefault(); run.onKey(k, stamp(e)); }
+});
+
+// ---------- Today ----------
+async function paintToday() {
+  let rows = [];
+  try { rows = await store.all(); } catch {}
+  const days = new Set(rows.map(r => dayOf(r.t))), today = dayOf(Date.now());
+  let d = days.has(today) ? today : today - 1, streak = 0;
+  while (days.has(d)) { streak++; d--; }
+  const n = rows.filter(r => dayOf(r.t) === today).length;
+  $('#today').innerHTML = `<b>今日 ${n} 次</b>连续 ${streak} 天`;
+  return { n, streak, total: rows.length };
+}
+
+// ---------- Records and statistics ----------
+const pfmt = p => p < 0.001 ? 'p < 0.001' : 'p = ' + p.toFixed(3);
+function lineChart(id, y, ts, first) {
+  const W = 680, H = 220, L = 44, R = 10, T = 10, B = 24, n = y.length;
+  let lo = Math.min(...y), hi = Math.max(...y); const pad = (hi - lo || Math.abs(hi) || 1) * 0.1; lo -= pad; hi += pad;
+  const X = i => n === 1 ? (L + W - R) / 2 : L + i / (n - 1) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const roll = y.map((_, i) => S.mean(y.slice(Math.max(0, i - 6), i + 1)));
+  const ticks = [0, 0.5, 1].map(f => lo + pad + f * (hi - lo - 2 * pad));
+  const clampY = v => Math.max(T, Math.min(H - B, Y(v)));
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每次成绩与趋势">
+    ${ticks.map(v => `<line class="c-grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="c-axis" x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(id, v)}</text>`).join('')}
+    <text class="c-axis" x="${L}" y="${H - 6}">第 ${first} 次</text><text class="c-axis" x="${W - R}" y="${H - 6}" text-anchor="end">第 ${first + n - 1} 次</text>
+    ${y.map((v, i) => `<circle class="c-dot" cx="${X(i)}" cy="${Y(v)}" r="2.6"/>`).join('')}
+    ${n >= 3 ? `<polyline class="c-roll" pathLength="1" points="${roll.map((v, i) => `${X(i)},${Y(v)}`).join(' ')}"/>` : ''}
+    ${ts ? `<line class="c-trend" x1="${X(0)}" y1="${clampY(ts.intercept)}" x2="${X(n - 1)}" y2="${clampY(ts.intercept + ts.slope * (n - 1))}"/>` : ''}
+  </svg>`;
+}
+function histogram(id, y, m) {
+  const W = 680, H = 150, L = 10, R = 10, T = 8, B = 24, lo = Math.min(...y), hi = Math.max(...y);
+  const k = Math.max(4, Math.min(12, Math.ceil(Math.sqrt(y.length)))), w = (hi - lo) / k || 1, bins = Array(k).fill(0);
+  y.forEach(v => { bins[Math.min(k - 1, Math.floor((v - lo) / w))]++; });
+  const top = Math.max(...bins), bw = (W - L - R) / k, X = v => L + (hi === lo ? 0.5 : (v - lo) / (hi - lo)) * (W - L - R);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="成绩分布">
+    ${bins.map((c, i) => { const h = c / top * (H - T - B); return `<rect class="c-bar" style="--i:${i}" x="${L + i * bw + 1.5}" y="${H - B - h}" width="${bw - 3}" height="${h}" rx="3"/>`; }).join('')}
+    <line class="c-mean" x1="${X(m)}" x2="${X(m)}" y1="${T}" y2="${H - B}"/>
+    <text class="c-axis" x="${L}" y="${H - 6}">${fmt(id, lo)}</text><text class="c-axis" x="${W - R}" y="${H - 6}" text-anchor="end">${fmt(id, hi)}</text>
+  </svg>`;
+}
+let statsTurn = 0;
+async function renderStats() {
+  const turn = ++statsTurn, all = await rowsAll().catch(() => []);
+  if (turn !== statsTurn) return; // a newer render started while this one was reading
+  const sd = $('#stDrill'), sc = $('#stCfg');
+  if (!sd.options.length) IDS.forEach(id => sd.add(new Option(DR[id].name, id)));
+  const id = IDS.includes(prefs.statDrill) ? prefs.statDrill : prefs.last in DR ? prefs.last : IDS[0];
+  sd.value = id;
+  const d = DR[id], u = d.unit, mine = all.filter(r => r.drill === id), cfgs = [...new Set(mine.map(r => r.cfg))];
+  const cfg = cfgs.includes(prefs.statCfg) ? prefs.statCfg : mine.length ? mine[mine.length - 1].cfg : '';
+  sc.innerHTML = ''; cfgs.forEach(c => sc.add(new Option(c || '默认', c, false, c === cfg)));
+  $('#stCfgWrap').style.display = cfgs.some(Boolean) ? '' : 'none';
+  const rows = mine.filter(r => r.cfg === cfg), y = rows.map(r => r.score), n = y.length, F = (x, e) => fmt(id, x, e);
+  if (!n) return void ($('#stBody').innerHTML = `<div class="empty"><b>这项训练还没有记录</b>完成一次训练后，这里会显示成绩分布、趋势，以及进步是否显著。</div>`);
+
+  const m = S.mean(y), sdv = S.sd(y), best = d.higher ? Math.max(...y) : Math.min(...y), days = new Set(rows.map(r => dayOf(r.t)));
+  const better = x => d.higher ? x > 0 : x < 0, signed = (x, e) => (x > 0 ? '+' : x < 0 ? '−' : '') + F(Math.abs(x), e);
+  // ponytail: trend uses the latest 400 sessions (Theil-Sen is O(n²)); window it by date if that ever matters.
+  const yy = y.slice(-400), yc = y.slice(-200); // the chart draws at most 200 points
+  const ts = n >= 8 ? S.theilSen(yy) : null, mk = n >= 8 ? S.mannKendall(yy) : null;
+  const tsc = ts && { slope: ts.slope, intercept: ts.intercept + ts.slope * (yy.length - yc.length) }; // same line, re-based to the chart's first point
+  const k = Math.min(7, Math.floor(n / 2)), a = y.slice(-2 * k, -k), b = y.slice(-k), cmp = k >= 5 ? { ma: S.mean(a), mb: S.mean(b), p: S.permTest(a, b) } : null;
+  const accs = rows.map(r => r.acc).filter(Number.isFinite), dps = rows.map(r => r.dprime).filter(Number.isFinite).slice(-7);
+  const within = rows.filter(r => Array.isArray(r.trials) && r.trials.length >= 3).slice(-7).map(r => S.sd(r.trials));
+
+  let verdict;
+  if (n < 8) verdict = `已有 ${n} 次记录。再完成 ${8 - n} 次后可以判断趋势。`;
+  else if (mk.p < 0.05 && ts.slope !== 0) verdict = better(ts.slope)
+    ? `你在进步：每 10 次训练${d.higher ? '提高' : '缩短'} ${F(Math.abs(ts.slope * 10), 1)} ${u}，这个趋势在统计上显著。`
+    : `成绩在变差：每 10 次训练${d.higher ? '下降' : '增加'} ${F(Math.abs(ts.slope * 10), 1)} ${u}，这个趋势在统计上显著。`;
+  else verdict = '成绩在正常波动范围内，目前还不能确认是在进步还是退步。';
+
+  const byDay = [...days].sort((p, q) => q - p).slice(0, 10).map(day => {
+    const s = rows.filter(r => dayOf(r.t) === day).map(r => r.score);
+    return `<tr><td>${dayLabel(day)}</td><td>${s.length}</td><td>${F(S.mean(s), 1)}</td><td>${F(d.higher ? Math.max(...s) : Math.min(...s))}</td></tr>`;
+  }).join('');
+
+  $('#stBody').innerHTML = `
+    <p class="verdict">${verdict}</p>
+    <h2>概览</h2>
+    <div class="list">
+      ${kv('训练次数', `${n} 次 <em>· ${days.size} 天</em>`)}
+      ${kv('个人最佳', `${F(best)} ${u}`)}
+      ${n >= 2 ? kv('平均值 ± 标准差', `${F(m, 1)} ± ${F(sdv, 1)} ${u}`) : kv('平均值', `${F(m, 1)} ${u}`)}
+      ${kv('中位数', `${F(S.median(y), 1)} ${u}`)}
+      ${n >= 5 ? (ci => kv('均值的 95% 置信区间', `${F(ci[0], 1)} 至 ${F(ci[1], 1)} ${u}`))(S.bootCI(y, Math.max(300, Math.min(2000, Math.round(2e6 / n))))) : ''}
+      ${n >= 3 && m ? kv('变异系数', `${(sdv / Math.abs(m) * 100).toFixed(1)}%`) : ''}
+      ${accs.length ? kv('平均正确率', `${(S.mean(accs) * 100).toFixed(1)}%`) : ''}
+      ${dps.length ? kv('辨别力 d′', `${S.mean(dps).toFixed(2)} <em>· 近 ${dps.length} 次</em>`) : ''}
+      ${within.length ? kv('单次内波动', `${S.mean(within).toFixed(0)} 毫秒 <em>· 近 ${within.length} 次</em>`) : ''}
+    </div>
+    <h2>趋势</h2>
+    <div class="panel">${lineChart(id, yc, tsc, n - yc.length + 1)}
+      <div class="legend"><span>圆点：每次成绩</span>${n >= 3 ? '<span>蓝线：近 7 次滑动平均</span>' : ''}${ts ? '<span>虚线：整体趋势</span>' : ''}<span>${d.higher ? '越高越好' : '越低越好'}</span>${n > yc.length ? `<span>图中只画最近 ${yc.length} 次</span>` : ''}</div></div>
+    ${ts ? `<div class="list" style="margin-top:10px">
+      ${kv('趋势斜率', `${signed(ts.slope * 10, 1)} ${u} <em>/ 10 次</em>`)}
+      ${kv('趋势显著性', `${pfmt(mk.p)} <em>· ${mk.p < 0.05 ? '显著' : '不显著'}</em>`)}
+      ${cmp ? kv(`最近 ${k} 次对比此前 ${k} 次`, `${F(cmp.mb, 1)} 对 ${F(cmp.ma, 1)} ${u}`) + kv('两段差异', `${signed(cmp.mb - cmp.ma, 1)} ${u} <em>· ${pfmt(cmp.p)}，${cmp.p < 0.05 ? '显著' : '不显著'}</em>`) : ''}
+    </div>` : ''}
+    ${n >= 5 ? `<h2>成绩分布</h2><div class="panel">${histogram(id, y, m)}<div class="legend"><span>竖线：平均值</span><span>单位：${u}</span></div></div>` : ''}
+    <h2>按天</h2>
+    <div class="list"><table><tr><th>日期</th><th>次数</th><th>平均</th><th>最佳</th></tr>${byDay}</table></div>
+    <h2>方法说明</h2>
+    <p class="note">置信区间用自助法（bootstrap）重采样 2000 次得到，表示真实平均水平大概率落在的范围。趋势斜率用 Theil-Sen 估计，取所有两两成绩连线斜率的中位数，不易被个别失常的成绩带偏。趋势显著性用 Mann-Kendall 检验，两段对比用置换检验。p 小于 0.05 记为显著，表示这种变化不太可能只是随机波动。记录少于 8 次时不判断趋势。不同设置的成绩互相不可比，所以分开统计。</p>`;
+}
+$('#stDrill').onchange = e => { setPref('statDrill', e.target.value); setPref('statCfg', null); renderStats(); };
+$('#stCfg').onchange = e => { setPref('statCfg', e.target.value); renderStats(); };
+
+// ---------- Settings and data ----------
+const KIND = { IndexedDB: '浏览器数据库（IndexedDB）', localStorage: '浏览器本地存储', memory: '仅内存，关闭后丢失' };
+async function renderSettings() {
+  applyTheme(); paintKeys();
+  $('#storeKind').textContent = KIND[store.kind];
+  $('#storeCount').textContent = (await paintToday()).total + ' 条';
+}
+$$('#themes button').forEach(b => { b.onclick = () => { setPref('theme', b.dataset.v); applyTheme(); }; });
+
+const NUMS = ['errors', 'misses', 'falseAlarms', 'hits', 'fouls', 'dprime'];
+function clean(r) { // accept only known fields with the right types
+  if (!r || typeof r !== 'object' || !Number.isFinite(r.t) || !(r.drill in DR) || !Number.isFinite(r.score)) return null;
+  const o = { t: r.t, drill: r.drill, cfg: cfgOf(r).slice(0, 40), score: r.score, acc: Number.isFinite(r.acc) ? r.acc : null };
+  NUMS.forEach(k => { if (Number.isFinite(r[k])) o[k] = r[k]; });
+  if (Array.isArray(r.trials)) o.trials = r.trials.filter(Number.isFinite).slice(0, 200);
+  return o;
+}
+async function importRows(data) {
+  const list = Array.isArray(data) ? data : data && Array.isArray(data.rows) ? data.rows : null;
+  if (!list) throw new Error('这不是本工具导出的备份文件。');
+  const have = new Set((await store.all()).map(r => r.t + '|' + r.drill)), fresh = [];
+  for (const r of list) { const c = clean(r), key = c && c.t + '|' + c.drill; if (c && !have.has(key)) { have.add(key); fresh.push(c); } }
+  if (fresh.length) await store.add(fresh);
+  return { added: fresh.length, skipped: list.length - fresh.length };
+}
+const exportText = async () => JSON.stringify({ app: 'focus-trainer', version: 2, rows: (await store.all()).map(({ id, ...r }) => r) });
+$('#btnExport').onclick = async () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([await exportText()], { type: 'application/json' }));
+  a.download = `reflex-lab-${dayLabel(dayOf(Date.now()))}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $('#dataNote').textContent = '已导出备份文件。';
+};
+$('#btnImport').onclick = () => $('#fileImport').click();
+$('#fileImport').onchange = async e => {
+  try {
+    const { added, skipped } = await importRows(JSON.parse(await e.target.files[0].text()));
+    $('#dataNote').textContent = `导入 ${added} 条，跳过 ${skipped} 条重复或无效的记录。`;
+  } catch (err) { $('#dataNote').textContent = '导入失败：' + (err instanceof SyntaxError ? '文件不是有效的 JSON。' : err.message); }
+  e.target.value = '';
+  renderSettings();
+};
+let clearArmed = 0;
+$('#btnClear').onclick = async e => {
+  const b = e.currentTarget;
+  if (!clearArmed) { // two-step confirm instead of a modal
+    b.textContent = '再点一次确认';
+    clearArmed = setTimeout(() => { clearArmed = 0; b.textContent = '清空'; }, 4000);
+    return;
+  }
+  clearTimeout(clearArmed); clearArmed = 0; b.textContent = '清空';
+  await store.clear();
+  $('#dataNote').textContent = '已清空全部记录。';
+  renderSettings();
+};
+
+// ---------- Boot ----------
+window.FT = { S, store, start, stop, go, importRows, exportText, genSeq, get run() { return run; } }; // for the test harness
+applyTheme(); paintKeys(); paintToday();
+go(prefs.last in DR ? prefs.last : IDS[0]);
+
+})();
+</script>
+<script>
+// Offline install. Service workers need http(s); opened from disk the app works as before without one.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script>
+</body>
+</html>

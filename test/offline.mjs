@@ -1,0 +1,29 @@
+// Offline check: load over http once, stop the server, reload, the app must still run. Run: node test/offline.mjs
+import { open } from './cdp.mjs';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+const root = new URL('..', import.meta.url), types = { html: 'text/html', js: 'text/javascript', webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml' };
+// Served under a subpath, like GitHub Pages, so an absolute URL in the manifest or worker would fail here.
+const server = createServer(async (req, res) => {
+  const path = new URL(req.url, 'http://x').pathname;
+  if (!path.startsWith('/reflex-lab/') || path.includes('..')) return res.writeHead(404).end();
+  const file = path.slice(12) || 'index.html';
+  try { const body = await readFile(new URL(file, root)); res.writeHead(200, { 'content-type': types[file.split('.').pop()] || 'application/octet-stream' }).end(body); }
+  catch { res.writeHead(404).end(); }
+}).listen(8765);
+const p = await open('http://localhost:8765/reflex-lab/', 9334);
+for (let i = 0; i < 50 && !(await p.ev(`!!navigator.serviceWorker.controller`)); i++) await p.sleep(200);
+assert.ok(await p.ev(`navigator.serviceWorker.controller !== null`), 'service worker should control the page');
+const cached = await p.ev(`caches.open('reflex-lab-v1').then(c => c.keys()).then(k => k.map(r => new URL(r.url).pathname))`);
+assert.ok(cached.includes('/reflex-lab/') && cached.includes('/reflex-lab/icons/icon-512.png'), JSON.stringify(cached));
+const manifest = await p.send('Page.getAppManifest');
+assert.deepEqual(manifest.result.errors, []); assert.equal(JSON.parse(manifest.result.data).name, 'Reflex Lab');
+server.close(); server.closeAllConnections();
+for (const url of ['http://localhost:8765/reflex-lab/', 'http://localhost:8765/reflex-lab/index.html']) {
+  await p.send('Page.navigate', { url }); await p.sleep(900);
+  assert.equal(await p.ev(`document.title + '|' + typeof FT.start + '|' + FT.store.kind`), 'Reflex Lab|function|IndexedDB', url);
+}
+await assert.rejects(fetch('http://localhost:8765/reflex-lab/'), 'server must really be down');
+console.log('OFFLINE OK', JSON.stringify(cached));
+p.close(); process.exit(0);

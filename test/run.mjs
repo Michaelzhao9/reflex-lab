@@ -1,0 +1,111 @@
+// End-to-end check in headless Chrome over file://. Run: node test/run.mjs   (takes about 3 minutes)
+import { open } from './cdp.mjs';
+import assert from 'node:assert/strict';
+const p = await open('file://' + new URL('../index.html', import.meta.url).pathname);
+await p.sleep(600);
+const key = async (k, code = k) => { for (const type of ['keyDown', 'keyUp']) await p.send('Input.dispatchKeyEvent', { type, key: k, code, text: type === 'keyDown' && k.length === 1 ? k : undefined }); await p.sleep(80); };
+
+const played = await p.ev(`(async () => {
+  const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
+  const dn = el => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+  const result = id => $('#v-' + id + ' .result'), num = id => result(id).querySelector('.num').firstChild.textContent;
+  const out = { kind: FT.store.kind };
+  // Schulte 3x3, hide mode, one wrong tap
+  FT.go('schulte');
+  for (const [k, v] of [['size', '3'], ['mark', 'hide']]) { const s = $('#v-schulte [data-opt=' + k + ']'); s.value = v; s.dispatchEvent(new Event('change')); }
+  FT.start('schulte');
+  const cells = [...document.querySelectorAll('#v-schulte .grid button')], cell = n => cells.find(b => b.textContent === String(n));
+  dn(cell(5)); out.afterWrong = $('#v-schulte .status').textContent;
+  dn(cell(1)); out.hidden = cell(1).classList.contains('hide');
+  for (let i = 2; i <= 9; i++) dn(cell(i));
+  while (!result('schulte')) await sleep(30);
+  out.schulte = num('schulte');
+  // Stroop: always answer the ink
+  FT.go('stroop'); FT.start('stroop');
+  while (!result('stroop')) { const w = $('#v-stroop .word'); if (w.textContent) dn($('#v-stroop [data-ans="' + w.dataset.ink + '"]')); await sleep(25); }
+  out.stroop = result('stroop').innerText;
+  // Go/No-Go: respond to green only
+  FT.go('gonogo'); FT.start('gonogo');
+  while (!result('gonogo')) { if ($('#v-gonogo .shape').classList.contains('go')) { await sleep(160); dn($('#v-gonogo .stage')); } await sleep(25); }
+  out.gonogo = result('gonogo').innerText;
+  // 2-back: respond to true targets only
+  FT.go('nback'); FT.start('nback');
+  const seen = []; let blank = true;
+  while (!result('nback')) {
+    const t = $('#v-nback .letter').textContent;
+    if (t && blank) { seen.push(t); const i = seen.length - 1; if (i >= 2 && seen[i] === seen[i - 2]) dn($('#v-nback .stage')); }
+    blank = !t; await sleep(25);
+  }
+  out.nback = result('nback').innerText;
+  // Reaction: one early press, then respond to green
+  FT.go('reaction'); FT.start('reaction');
+  dn($('#v-reaction .stage')); out.foul = $('#v-reaction .msg').textContent;
+  while (!result('reaction')) { if ($('#v-reaction .stage').dataset.s === 'go') { await sleep(160); dn($('#v-reaction .stage')); await sleep(60); } await sleep(25); }
+  out.reaction = result('reaction').innerText;
+  out.rows = (await FT.store.all()).map(({ t, id, ...r }) => r);
+  return out;
+})()`);
+console.log(JSON.stringify(played, null, 1));
+assert.equal(played.kind, 'IndexedDB');
+assert.equal(played.afterWrong, '找 1'); assert.equal(played.hidden, true);
+assert.equal(played.rows.length, 5);
+const row = d => played.rows.find(r => r.drill === d);
+assert.equal(row('schulte').cfg, '3×3 · 消失'); assert.equal(row('schulte').errors, 1);
+assert.equal(row('stroop').acc, 1); assert.equal(row('stroop').trials.length, 30);
+assert.equal(row('gonogo').misses, 0); assert.equal(row('gonogo').falseAlarms, 0); assert.equal(row('gonogo').acc, 1);
+assert.equal(row('nback').score, 100); assert.equal(row('nback').falseAlarms, 0); assert.equal(row('nback').cfg, '2-back');
+assert.equal(row('reaction').fouls, 1); assert.ok(row('reaction').trials.every(x => x >= 150 && x <= 230), 'reaction times should match the 160 ms bot');
+assert.ok(row('gonogo').trials.every(x => x >= 150 && x <= 230), 'go/no-go times should match the 160 ms bot'); assert.equal(row('gonogo').early, 0); assert.equal(row('reaction').trials.length, 5); assert.equal(played.foul, '太早了');
+
+// Hotkeys: R starts, Delete/Backspace/Escape stop, a stopped run is not recorded, rebinding works
+const st = () => p.ev(`JSON.stringify([FT.run && FT.run.id, document.querySelector('#v-schulte .status').textContent])`);
+await p.ev(`FT.go('schulte')`);
+await key('r', 'KeyR'); assert.equal(JSON.parse(await st())[0], 'schulte');
+await key('Backspace'); assert.deepEqual(JSON.parse(await st()), [null, '已停止，这次不记录。']);
+await key('r', 'KeyR'); await key('Delete'); assert.equal(JSON.parse(await st())[0], null);
+await key('r', 'KeyR'); await key('Escape'); assert.equal(JSON.parse(await st())[0], null);
+// Theme choice is applied and remembered
+await p.ev(`FT.go('settings'); document.querySelector('#themes [data-v=gold]').click()`);
+assert.equal(await p.ev(`document.documentElement.dataset.theme + '|' + JSON.parse(localStorage.getItem('ft-prefs')).theme`), 'gold|gold');
+await p.ev(`FT.go('settings'); document.querySelector('[data-bind=keyRestart]').click()`);
+await key('g', 'KeyG');
+assert.equal(await p.ev(`document.querySelector('[data-bind=keyRestart]').textContent`), 'G');
+await p.ev(`FT.go('schulte')`);
+await key('r', 'KeyR'); assert.equal(JSON.parse(await st())[0], null);
+await key('g', 'KeyG'); assert.equal(JSON.parse(await st())[0], 'schulte');
+await key('Escape');
+assert.equal(await p.ev(`FT.store.all().then(r => r.length)`), 5);
+
+// Persistence across reload, then export -> clear -> import -> import again
+await p.send('Page.reload'); await p.sleep(900);
+assert.equal(await p.ev(`FT.store.all().then(r => r.length)`), 5);
+assert.equal(await p.ev(`document.documentElement.dataset.theme`), 'gold');
+const trip = await p.ev(`(async () => { const text = await FT.exportText(); await FT.store.clear(); const empty = (await FT.store.all()).length;
+  const a = await FT.importRows(JSON.parse(text)), b = await FT.importRows(JSON.parse(text));
+  const bad = await FT.importRows([{ t: 1, drill: 'nope', score: 1 }, { t: 2, drill: 'stroop', score: 'x' }, null, { t: 3, drill: 'schulte', level: 5, score: 30, cfg: undefined, evil: '<img>' }]);
+  const old = (await FT.store.all()).find(r => r.t === 3);
+  return { empty, a, b, bad, old, n: (await FT.store.all()).length }; })()`);
+console.log(JSON.stringify(trip));
+assert.equal(trip.empty, 0); assert.deepEqual(trip.a, { added: 5, skipped: 0 }); assert.deepEqual(trip.b, { added: 0, skipped: 5 });
+assert.deepEqual(trip.bad, { added: 1, skipped: 3 }); assert.equal(trip.old.cfg, '5×5 · 经典'); assert.equal('evil' in trip.old, false);
+
+// Records view renders for every drill without throwing
+for (const d of ['schulte', 'stroop', 'gonogo', 'nback', 'reaction']) {
+  const html = await p.ev(`(async () => { FT.go('stats'); const s = document.querySelector('#stDrill'); s.value = '${d}'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 200)); return document.querySelector('#stBody').innerText; })()`);
+  assert.match(html, /训练次数/);
+}
+
+// Statistics fixtures for the Python cross-check
+const y = [312, 298, 305, 280, 291, 276, 284, 269, 277, 262, 270, 255, 266, 249, 258, 262];
+const stats = await p.ev(`(() => { const S = FT.S, y = ${JSON.stringify(y)}; return JSON.stringify({ mean: S.mean(y), sd: S.sd(y), median: S.median(y), q25: S.quantile(y, .25),
+  ts: S.theilSen(y), mk: S.mannKendall(y), ci: S.bootCI(y), perm: S.permTest(y.slice(0, 8), y.slice(8)), permSame: S.permTest([1,2,3,4,5,6], [1,2,3,4,5,6]),
+  cdf: [-2.5, -1, 0, 0.3, 1.96].map(S.normCdf), probit: [0.001, 0.02, 0.3, 0.5, 0.9, 0.999].map(S.probit), dp: S.dprime(6, 0, 0, 14), dp2: S.dprime(20, 10, 3, 7) }); })()`);
+console.log('STATS ' + stats);
+
+// No network requests of any kind
+const urls = p.events.filter(e => e.method === 'Network.requestWillBeSent').map(e => e.params.request.url).filter(u => !u.startsWith('file:') && !u.startsWith('data:') && !u.startsWith('blob:'));
+assert.deepEqual(urls, []);
+const errs = p.events.filter(e => e.method === 'Runtime.exceptionThrown');
+assert.equal(errs.length, 0, JSON.stringify(errs));
+console.log('ALL PASSED');
+p.close(); process.exit(0);

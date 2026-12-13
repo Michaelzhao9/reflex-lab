@@ -1,0 +1,16 @@
+{
+  "name": "Reflex Lab",
+  "short_name": "Reflex Lab",
+  "description": "离线认知训练：舒尔特方格、Stroop、Go/No-Go、N-back、反应时。记录只留在本机。",
+  "lang": "zh-CN",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

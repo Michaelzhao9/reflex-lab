@@ -11,6 +11,7 @@ const cd = await p.ev(`(async () => {
   o.id = FT.run.id; o.hidden = $('#v-reaction .count').hidden; o.text = $('#v-reaction .count b').textContent; o.msg = $('#v-reaction .msg').textContent;
   $('#v-reaction .stage').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
   o.msgAfterTap = $('#v-reaction .msg').textContent;
+  const sp = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }); document.body.dispatchEvent(sp); o.spaceHeld = sp.defaultPrevented; // Space must not scroll the page
   await sleep(750);
   o.hiddenAfter = $('#v-reaction .count').hidden; o.msgAfter = $('#v-reaction .msg').textContent;
   FT.start('reaction'); FT.stop(); o.stopped = FT.run === null && $('#v-reaction .count').hidden;
@@ -20,7 +21,7 @@ const cd = await p.ev(`(async () => {
   FT.setPref('countdown', 0); // the rest of this file drives drills directly
   return o; })()`);
 console.log(JSON.stringify(cd));
-assert.equal(cd.id, 'reaction'); assert.equal(cd.hidden, false); assert.match(cd.text, /^0\.[1-5]$/); assert.equal(cd.msg, ''); assert.equal(cd.msgAfterTap, '');
+assert.equal(cd.id, 'reaction'); assert.equal(cd.hidden, false); assert.match(cd.text, /^0\.[1-5]$/); assert.equal(cd.msg, ''); assert.equal(cd.msgAfterTap, ''); assert.equal(cd.spaceHeld, true);
 assert.equal(cd.hiddenAfter, true); assert.equal(cd.msgAfter, '等待变绿'); assert.equal(cd.stopped, true);
 assert.equal(cd.placeholders, 25); assert.equal(cd.cells, 25);
 const key = async (k, code = k) => { for (const type of ['keyDown', 'keyUp']) await p.send('Input.dispatchKeyEvent', { type, key: k, code, text: type === 'keyDown' && k.length === 1 ? k : undefined }); await p.sleep(80); };

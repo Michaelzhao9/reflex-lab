@@ -22,6 +22,11 @@ assert.ok(cached.includes('/reflex-lab/') && cached.includes('/reflex-lab/icons/
 const manifest = await p.send('Page.getAppManifest');
 assert.deepEqual(manifest.result.errors, []); assert.equal(JSON.parse(manifest.result.data).name, 'Reflex Lab');
 
+// Opening another file of the app in the tab must not replace the cached page.
+await p.send('Page.navigate', { url: 'http://localhost:8765/reflex-lab/manifest.webmanifest' }); await p.sleep(800);
+await p.send('Page.navigate', { url: 'http://localhost:8765/reflex-lab/' }); await p.sleep(900);
+assert.equal(await p.ev(`document.title + '|' + typeof FT.start`), 'Reflex Lab|function', 'the app survives a visit to its manifest');
+
 // Update: the first load after a release still shows the cached page and offers a reload; the reload shows the new page.
 const url0 = 'http://localhost:8765/reflex-lab/', toast = `document.querySelector('#toast').classList.contains('on')`, isNew = `[...document.childNodes].some(n => n.nodeType === 8 && n.data.includes('release-2'))` // a comment after </html> hangs off the document;
 assert.equal(await p.ev(toast), false, 'no offer when nothing changed');

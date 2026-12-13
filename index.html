@@ -916,7 +916,7 @@ addEventListener('keydown', e => {
   const isStop = k === prefs.keyStop || k === 'Escape' || (prefs.keyStop === 'Delete' && k === 'Backspace');
   if (run && isStop) { e.preventDefault(); return stop(); }
   if (view in DR && k === prefs.keyRestart) { e.preventDefault(); return start(view); }
-  if (run && run.onKey) { if (k === ' ') e.preventDefault(); run.onKey(k, stamp(e)); }
+  if (run) { if (k === ' ') e.preventDefault(); if (run.onKey) run.onKey(k, stamp(e)); } // Space never scrolls during a run, the countdown included
 });
 
 // ---------- Today ----------

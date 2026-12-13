@@ -485,7 +485,22 @@ const applyTheme = () => {
   if (!THEMES.some(t => t[0] === prefs.theme)) prefs.theme = 'auto';
   document.documentElement.dataset.theme = prefs.theme;
   $$('#themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === prefs.theme));
+  paintIcon();
 };
+// The home-screen icon in the theme's colours. iOS reads this link at the moment of "Add to Home Screen";
+// an icon that is already on the home screen keeps its colours until the app is added again.
+// ponytail: iOS only. Android takes its icon from the manifest file; a per-theme manifest is the upgrade path.
+function paintIcon() {
+  try {
+    const cs = getComputedStyle(document.documentElement), c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = c.height = 180; x.scale(180 / 32, 180 / 32);
+    x.fillStyle = cs.getPropertyValue('--accent-fill').trim(); x.fillRect(0, 0, 32, 32);
+    x.strokeStyle = x.fillStyle = cs.getPropertyValue('--on-accent').trim(); x.lineWidth = 2.6; x.lineCap = 'round';
+    x.beginPath(); x.arc(16, 16, 7.6, -62 * Math.PI / 180, (-62 + 288) * Math.PI / 180); x.stroke(); // same open ring as logo.svg
+    x.beginPath(); x.arc(16, 16, 2.7, 0, 7); x.fill();
+    $('link[rel=apple-touch-icon]').href = c.toDataURL();
+  } catch {}
+}
 
 // ---------- Record store: IndexedDB, else localStorage, else memory ----------
 // Row: { id, t: epoch ms, drill, cfg, score, acc, trials?: [ms], ...counts }
@@ -713,7 +728,10 @@ const keyLabel = k => k === ' ' ? '空格' : k.length === 1 ? k.toUpperCase() : 
 const dayOf = t => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5); // local calendar day number
 const dayLabel = d => new Date(d * 864e5).toISOString().slice(0, 10);
 // Haptics fire in the same tick as the visual feedback. Android only; iOS Safari has no vibration API.
-const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+// Haptics. Android: the Vibration API. iOS has none, but toggling a native switch control gives one system tick (iOS 17.4+),
+// so a hidden switch is clicked instead. Elsewhere this does nothing.
+const tick = document.body.appendChild(Object.assign(document.createElement('label'), { hidden: true, innerHTML: '<input type="checkbox" switch>' }));
+const buzz = ms => { try { navigator.vibrate ? navigator.vibrate(ms) : tick.click(); } catch {} };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const flash = (el, cls) => { buzz(cls === 'bad' ? 28 : 8); el.classList.add(cls); setTimeout(() => el.classList.remove(cls), cls === 'bad' ? 330 : 180); };
 const kv = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
@@ -927,6 +945,7 @@ document.addEventListener('pointerdown', e => {
   letGo(); held = b; heldAt = now();
   if (b.matches('.btn')) spot(b, e);
   b.classList.add('dn');
+  if (e.pointerType === 'touch') buzz(6); // a light tick under every press
 }, true);
 document.addEventListener('pointermove', e => {
   if (held) { const r = held.getBoundingClientRect(); if (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12) return letGo(); }

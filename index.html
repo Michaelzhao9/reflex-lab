@@ -92,7 +92,7 @@
   .view { display:none; max-width:680px; margin:0 auto; }
   .view.on { display:block; }
   .drill { touch-action:pan-y; } /* horizontal drags belong to the drill switcher, vertical ones to the page */
-  .in-run .stage, .in-run .answers { touch-action:none; } /* fast taps during a run never pan or zoom */ /* switching views is instant: it is done many times a session, often from the keyboard */
+  .in-run .stage, .in-run .answers { touch-action:pan-y; } /* during a run: no zoom, no sideways pan. Vertical stays, because a 7x7 grid is taller than a small phone */ /* switching views is instant: it is done many times a session, often from the keyboard */
   h1 { font-size:28px; line-height:1.2; font-weight:700; letter-spacing:-.022em; text-wrap:balance; }
   h2 { font-size:17px; font-weight:600; letter-spacing:-.01em; margin:36px 0 10px; }
   .lede { color:var(--text2); margin-top:6px; max-width:52ch; }
@@ -942,10 +942,11 @@ addEventListener('pointerup', letGo, true); addEventListener('pointercancel', le
 const band = (x, w) => x * w * 0.55 / (w + 0.55 * Math.abs(x));           // Apple's rubber-band
 const throwDist = v => v / 1000 * 0.998 / (1 - 0.998);                    // Apple's momentum projection, v in px/s
 let sw = null, swBusy = false;
-const dv = $('#drillViews');
+const dv = document, swClear = n => { n.style.transition = n.style.transform = n.style.opacity = ''; }; // whole page listens: thumbs rest below short views
 dv.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse' || run || swBusy || !(view in DR) || e.target.closest('select, button, input') || e.clientX < 24 || e.clientX > innerWidth - 24) return;
+  if (e.pointerType === 'mouse' || run || swBusy || !(view in DR) || e.target.closest('select, button, input, .picker') || e.clientX < 24 || e.clientX > innerWidth - 24) return;
   sw = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, locked: false, el: $('#v-' + view), dx: 0, hist: [[e.timeStamp, e.clientX]] };
+  swClear(sw.el); // a new touch takes over from a settle that is still playing
 });
 dv.addEventListener('pointermove', e => {
   if (!sw || e.pointerId !== sw.pid) return;
@@ -954,7 +955,7 @@ dv.addEventListener('pointermove', e => {
     if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) return void (sw = null); // a vertical drag is a scroll
     if (Math.abs(dx) < 10) return;
     sw.locked = true; sw.x0 = e.clientX; sw.el.style.transition = 'none';
-    try { dv.setPointerCapture(sw.pid); } catch {}
+    try { document.documentElement.setPointerCapture(sw.pid); } catch {}
     return;
   }
   const i = IDS.indexOf(view), wall = (dx > 0 && i === 0) || (dx < 0 && i === IDS.length - 1);
@@ -969,22 +970,24 @@ const swEnd = e => {
   if (!g.locked) return;
   const [t0, x0] = g.hist[0], [t1, x1] = g.hist[g.hist.length - 1], v = t1 > t0 ? (x1 - x0) / (t1 - t0) * 1000 : 0;
   const i = IDS.indexOf(view), dir = g.dx + throwDist(v) < 0 ? 1 : -1, next = IDS[i + dir];
-  const far = Math.abs(g.dx + throwDist(v)) > innerWidth * 0.5, el = g.el, clear = n => { n.style.transition = n.style.transform = n.style.opacity = ''; };
-  swBusy = true;
+  const far = Math.abs(g.dx + throwDist(v)) > innerWidth * 0.5, el = g.el, clear = swClear, from = view;
   if (e.type === 'pointercancel' || !far || !next) { // not far or fast enough, or nothing on that side: back, quickly
     el.style.transition = 'transform .25s var(--ease), opacity .25s';
     el.style.transform = ''; el.style.opacity = '';
-    return void setTimeout(() => { clear(el); swBusy = false; }, 260);
+    return void setTimeout(() => { if (!sw) clear(el); }, 260);
   }
-  if (calm.matches) { clear(el); swBusy = false; return go(next); }
+  if (calm.matches) { clear(el); return go(next); }
+  swBusy = true; // only while the old view leaves (170 ms)
   el.style.transition = 'transform .2s var(--ease), opacity .2s';
   el.style.transform = `translateX(${-dir * innerWidth * 0.6}px)`; el.style.opacity = 0;
   setTimeout(() => {
-    clear(el); go(next);
+    clear(el); swBusy = false;
+    if (view !== from || run) return; // a tab tap or a start got in first: it wins
+    go(next);
     const n = $('#v-' + next);
     n.style.transition = 'none'; n.style.transform = `translateX(${dir * 56}px)`; n.style.opacity = 0; n.offsetWidth;
     n.style.transition = 'transform .32s var(--ease), opacity .25s'; n.style.transform = ''; n.style.opacity = '';
-    setTimeout(() => { clear(n); swBusy = false; }, 330);
+    setTimeout(() => { if (!sw) clear(n); }, 330);
   }, 170);
 };
 dv.addEventListener('pointerup', swEnd); dv.addEventListener('pointercancel', swEnd);

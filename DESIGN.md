@@ -42,4 +42,4 @@ Apple system-app restraint (user-pinned: "苹果质感"). Calm neutral surfaces,
 - **Tabs and sidebar switch on pointerdown.** Nothing there scrolls, so there is no reason to wait for the finger to lift. The drill picker scrolls sideways and still switches on click.
 - **Records:** the view appears first; the statistics are computed on the next frame.
 - **Swipe:** on touch, a sideways drag on a drill view follows the finger 1:1 and moves to the previous or next drill on distance or speed. The first and last drill resist. Off during a run, on buttons and selects, and within 24 px of the screen edges.
-- **Scroll:** the page never rubber-bands or pulls to refresh (`overscroll-behavior: none`); it moves only when there is more to see. During a run the stage ignores panning and zooming.
+- **Scroll:** the page never rubber-bands or pulls to refresh (`overscroll-behavior: none`); it moves only when there is more to see. During a run the stage ignores zooming and sideways panning; vertical scrolling stays, because a 7x7 grid is taller than a small phone.

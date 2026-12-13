@@ -34,6 +34,10 @@ const sw = await p.ev(`(async () => {
   await swipe(260); o.back = FT.view === ids[0];
   await swipe(260); o.wall = FT.view === ids[0] && !document.querySelector('#v-' + ids[0]).style.transform;
   await swipe(-30); o.short = FT.view === ids[0];
+  const quick = async dx => { const el = document.querySelector('#v-' + FT.view + ' h1'), ev = (t, x) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 8, pointerType: 'touch', clientX: x, clientY: 300 }));
+    ev('pointerdown', 200); for (let i = 1; i <= 4; i++) { ev('pointermove', 200 + dx * i / 4); await sleep(16); } ev('pointerup', 200 + dx); await sleep(230); };
+  await quick(-260); await quick(-260); o.twice = FT.view === ids[2]; // back to back, no dead time
+  await quick(-260); FT.go('settings'); await sleep(300); o.tapWins = FT.view === 'settings'; FT.go(ids[0]);
   FT.start(ids[0]); await swipe(-260); o.heldInRun = FT.view === ids[0] && FT.run !== null; FT.stop();
   const tab = document.querySelector('.tabbar [data-go=settings]');
   tab.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })); o.tabDown = FT.view === 'settings' && tab.classList.contains('dn');
@@ -41,7 +45,7 @@ const sw = await p.ev(`(async () => {
   o.lock = getComputedStyle(document.documentElement).overscrollBehaviorY;
   FT.go(ids[0]); return o; })()`);
 console.log(JSON.stringify(sw));
-assert.deepEqual(sw, { next: true, back: true, wall: true, short: true, heldInRun: true, tabDown: true, tabStill: true, lock: 'none' });
+assert.deepEqual(sw, { next: true, back: true, wall: true, short: true, twice: true, tapWins: true, heldInRun: true, tabDown: true, tabStill: true, lock: 'none' });
 assert.equal(cd.id, 'reaction'); assert.equal(cd.hidden, false); assert.match(cd.text, /^0\.[1-5]$/); assert.equal(cd.msg, ''); assert.equal(cd.msgAfterTap, ''); assert.equal(cd.spaceHeld, true);
 assert.equal(cd.hiddenAfter, true); assert.equal(cd.msgAfter, '等待变绿'); assert.equal(cd.stopped, true);
 assert.equal(cd.placeholders, 25); assert.equal(cd.cells, 25);

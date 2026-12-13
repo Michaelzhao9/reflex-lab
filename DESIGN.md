@@ -22,3 +22,16 @@ Apple system-app restraint (user-pinned: "苹果质感"). Calm neutral surfaces,
 - **Glass controls (user-requested):** every button and select uses one material: translucent fill, top highlight, hairline edge, soft offset shadow, backdrop blur. Primary actions add the accent with a top sheen and a coloured shadow. Solid fallback under reduced transparency.
 - **Motion rule:** stimuli never animate in. Colour and content changes that are timed appear in a single frame. Animation is for feedback (correct pop, wrong shake), results (number settles, rows rise, record tag pops), and charts (line draws, bars grow).
 - **Timing rule:** a stimulus onset is the timestamp of the frame after it was drawn; a response is the input event's own timestamp. Presses under 100 ms count as anticipation.
+
+## Additions (2026-12-13)
+
+- **Glass, second pass (user-requested: Apple frosted-glass buttons):** controls are capsules. The material has five parts: a translucent body with backdrop blur, a specular line along the top, a faint shade along the bottom, a rim that catches light at the top-left and bottom-right, and one soft offset shadow. The phone tab bar and the new-version notice are floating glass capsules. Schulte cells and the stage use the highlight, edge and shadow but no blur: there can be 49 cells, and timing matters there. The sidebar has no blur because nothing scrolls under it.
+- **Surfaces:** stage, lists and panels carry one soft offset shadow, plus a top light in dark themes. This replaces "surface contrast only".
+- **Countdown:** a run starts with a 3-second countdown shown in tenths, with a bar that drains at constant speed. It can be turned off in settings. The drill's own clock starts when the countdown ends. Presses during the countdown do nothing.
+- **Ready panel:** before a run the stage shows the last score, the best, the recent average and the last 30 runs for the current setting. With no records it says so.
+- **Result:** the number counts up, the rows rise, and a mark lands on a strip of the user's own earlier scores (from 5 earlier runs on). The result takes the stage's place until the next start.
+- **Motion rules, tightened:** switching views is instant. Hover never moves anything; press scales to 0.97 in 120 ms. The sidebar selection is one pill that slides between items. One easing token (`--ease`) everywhere; UI transitions stay under 300 ms except the floating bars (400 ms). Script-driven motion checks the reduced-motion setting itself.
+- **Phone:** while a drill runs, the tab bar slides away and the drill picker fades, so only the stage is left. Correct and wrong taps and a new record give haptic feedback where the browser supports it.
+- **Records:** the trend chart has a readout that follows the pointer or finger. A 26-week training calendar sits above the per-day table.
+- **Themes:** the two aim-trainer-inspired schemes are now labelled by colour (青蓝, 橙炭). Their stored ids are unchanged.
+- **New version:** when the service worker has fetched a changed page, a notice offers a reload. It never appears during a run.

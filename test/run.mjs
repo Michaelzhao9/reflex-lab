@@ -3,6 +3,26 @@ import { open } from './cdp.mjs';
 import assert from 'node:assert/strict';
 const p = await open('file://' + new URL('../index.html', import.meta.url).pathname);
 await p.sleep(600);
+
+// Countdown: the run exists at once, the drill starts only at zero, presses meanwhile do nothing, stop works during it.
+const cd = await p.ev(`(async () => {
+  const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms)), o = {};
+  FT.setPref('countdown', 0.5); FT.go('reaction'); FT.start('reaction');
+  o.id = FT.run.id; o.hidden = $('#v-reaction .count').hidden; o.text = $('#v-reaction .count b').textContent; o.msg = $('#v-reaction .msg').textContent;
+  $('#v-reaction .stage').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+  o.msgAfterTap = $('#v-reaction .msg').textContent;
+  await sleep(750);
+  o.hiddenAfter = $('#v-reaction .count').hidden; o.msgAfter = $('#v-reaction .msg').textContent;
+  FT.start('reaction'); FT.stop(); o.stopped = FT.run === null && $('#v-reaction .count').hidden;
+  FT.go('schulte'); FT.start('schulte');
+  o.placeholders = document.querySelectorAll('#v-schulte .grid button.hide').length; await sleep(750);
+  o.cells = [...document.querySelectorAll('#v-schulte .grid button')].filter(b => b.textContent).length; FT.stop();
+  FT.setPref('countdown', 0); // the rest of this file drives drills directly
+  return o; })()`);
+console.log(JSON.stringify(cd));
+assert.equal(cd.id, 'reaction'); assert.equal(cd.hidden, false); assert.match(cd.text, /^0\.[1-5]$/); assert.equal(cd.msg, ''); assert.equal(cd.msgAfterTap, '');
+assert.equal(cd.hiddenAfter, true); assert.equal(cd.msgAfter, '等待变绿'); assert.equal(cd.stopped, true);
+assert.equal(cd.placeholders, 25); assert.equal(cd.cells, 25);
 const key = async (k, code = k) => { for (const type of ['keyDown', 'keyUp']) await p.send('Input.dispatchKeyEvent', { type, key: k, code, text: type === 'keyDown' && k.length === 1 ? k : undefined }); await p.sleep(80); };
 
 const played = await p.ev(`(async () => {

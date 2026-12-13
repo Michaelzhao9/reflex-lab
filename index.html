@@ -19,11 +19,12 @@
   :root {
     --bg:#f5f5f7; --surface:#fff; --chrome:rgba(246,246,248,.78); --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.2);
     --text:#1d1d1f; --text2:#6e6e73; --line:rgba(0,0,0,.1);
-    --accent:#0066d6; --accent-fill:#0071e3; --on-accent:#fff; --glow:rgba(0,113,227,.09);
+    --accent:#0066d6; --accent-fill:#0071e3; --on-accent:#fff; --glow:rgba(0,113,227,.055);
     --ok:#1d7f36; --bad:#d70015; --ok-fill:#34c759; --bad-fill:#ff3b30; --go:#1f9d45; --wait:#c9342c;
     --ink0:#d70015; --ink1:#1d7f36; --ink2:#0064d9; --ink3:#8944ab;
     /* Glass material for controls: translucent fill, top highlight, hairline edge, soft offset shadow. A web approximation, not an Apple component. */
-    --glass:rgba(255,255,255,.72); --glass-hover:#fff; --hi:rgba(255,255,255,.95); --edge:rgba(0,0,0,.07); --shade:rgba(0,0,0,.2);
+    --glass:rgba(255,255,255,.62); --glass-hover:rgba(255,255,255,.9); --hi:rgba(255,255,255,.95); --lo:rgba(0,0,0,.05); --edge:rgba(0,0,0,.08); --shade:rgba(0,0,0,.2);
+    --rim:rgba(255,255,255,.95); --top:rgba(255,255,255,0); --amb:rgba(110,120,140,.05);
     --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
     --ease:cubic-bezier(.16,1,.3,1);
     color-scheme:light;
@@ -33,7 +34,8 @@
     --text:#f5f5f7; --text2:#a1a1a6; --line:rgba(255,255,255,.12);
     --accent:#4ba3ff; --glow:rgba(10,132,255,.16); --ok:#30d158; --bad:#ff6961; --ok-fill:#30d158; --bad-fill:#ff453a;
     --ink0:#ff5a50; --ink1:#30d158; --ink2:#409cff; --ink3:#c77dff;
-    --glass:rgba(255,255,255,.075); --glass-hover:rgba(255,255,255,.13); --hi:rgba(255,255,255,.16); --edge:rgba(255,255,255,.08); --shade:rgba(0,0,0,.6);
+    --glass:rgba(255,255,255,.08); --glass-hover:rgba(255,255,255,.14); --hi:rgba(255,255,255,.2); --lo:rgba(0,0,0,.28); --edge:rgba(255,255,255,.07); --shade:rgba(0,0,0,.6);
+    --rim:rgba(255,255,255,.36); --top:rgba(255,255,255,.06); --amb:rgba(255,255,255,.035);
     color-scheme:dark;
   } }
   :root:is([data-theme=dark], [data-theme=gold], [data-theme=mono], [data-theme=aimlab], [data-theme=kovaak]) {
@@ -41,7 +43,8 @@
     --text:#f5f5f7; --text2:#a1a1a6; --line:rgba(255,255,255,.12);
     --accent:#4ba3ff; --glow:rgba(10,132,255,.16); --ok:#30d158; --bad:#ff6961; --ok-fill:#30d158; --bad-fill:#ff453a;
     --ink0:#ff5a50; --ink1:#30d158; --ink2:#409cff; --ink3:#c77dff;
-    --glass:rgba(255,255,255,.075); --glass-hover:rgba(255,255,255,.13); --hi:rgba(255,255,255,.16); --edge:rgba(255,255,255,.08); --shade:rgba(0,0,0,.6);
+    --glass:rgba(255,255,255,.08); --glass-hover:rgba(255,255,255,.14); --hi:rgba(255,255,255,.2); --lo:rgba(0,0,0,.28); --edge:rgba(255,255,255,.07); --shade:rgba(0,0,0,.6);
+    --rim:rgba(255,255,255,.36); --top:rgba(255,255,255,.06); --amb:rgba(255,255,255,.035);
     color-scheme:dark;
   }
   :root[data-theme=gold]   { --bg:#0a0908; --surface:#181613; --chrome:rgba(24,22,19,.8); --text:#f4f1ea; --text2:#a8a294; --accent:#e2c15a; --accent-fill:#d4af37; --on-accent:#15120a; --glow:rgba(212,175,55,.14); }
@@ -53,7 +56,9 @@
   html { -webkit-text-size-adjust:100%; }
   body { margin:0; font:400 15px/1.5 var(--font); color:var(--text); background:var(--bg); -webkit-font-smoothing:antialiased;
          touch-action:manipulation; -webkit-tap-highlight-color:transparent; caret-color:var(--accent); }
-  body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(900px 540px at 80% -10%, var(--glow), transparent 70%); }
+  /* Ambient ground: two wide, quiet light fields so translucent chrome has something to refract. */
+  body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+         background:radial-gradient(1100px 620px at 88% -18%, var(--glow), transparent 70%), radial-gradient(900px 700px at -12% 112%, var(--amb), transparent 70%); }
   ::selection { background:var(--accent-fill); color:var(--on-accent); }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   * { scrollbar-width:thin; scrollbar-color:var(--fill2) transparent; }
@@ -65,24 +70,26 @@
   /* ---- Shell ---- */
   .app { display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100dvh; }
   .side { position:sticky; top:0; height:100dvh; overflow-y:auto; display:flex; flex-direction:column; gap:2px; padding:20px 12px;
-          background:var(--chrome); border-right:1px solid var(--line); }
+          background:var(--chrome); box-shadow:inset -1px 0 0 var(--line); } /* no blur: nothing scrolls under the sidebar */
   .brand { display:flex; align-items:center; gap:10px; font-weight:600; font-size:17px; letter-spacing:-.01em; padding:6px 10px 18px; }
   .logo { width:28px; height:28px; flex:none; border-radius:7px; box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px -8px var(--accent-fill); }
   .topbrand { display:none; }
   .side .cap { font-size:12px; color:var(--text2); padding:14px 10px 4px; }
-  .nav { display:flex; align-items:center; gap:10px; width:100%; padding:7px 10px; border:0; border-radius:8px; background:none; text-align:left; cursor:pointer;
-         transition:background .15s, transform .15s var(--ease); }
-  .nav:hover { background:var(--fill); }
+  .nav { position:relative; z-index:1; display:flex; align-items:center; gap:10px; width:100%; padding:7px 10px; border:0; border-radius:10px; background:none; text-align:left; cursor:pointer;
+         transition:background-color .2s, transform .12s var(--ease); }
   .nav:active { transform:scale(.98); }
-  .nav[aria-current=page] { background:linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,0) 60%), var(--accent-fill); color:var(--on-accent);
-         box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 8px 18px -10px var(--accent-fill); }
+  .nav[aria-current=page] { color:var(--on-accent); }
+  /* One selection pill that travels between items, so the eye follows where the selection went. */
+  .ind { position:absolute; left:12px; right:12px; top:0; height:36px; border-radius:10px; pointer-events:none; opacity:0;
+         background:linear-gradient(rgba(255,255,255,.24), rgba(255,255,255,0) 60%), var(--accent-fill);
+         box-shadow:inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 1px rgba(0,0,0,.12), 0 8px 18px -10px var(--accent-fill); }
+  .ind.on { opacity:1; transition:transform .28s var(--ease); }
   .side .today { margin-top:auto; padding:12px 10px 0; font-size:13px; color:var(--text2); font-variant-numeric:tabular-nums; }
   .side .today b { display:block; color:var(--text); font-size:15px; font-weight:600; }
 
   main { min-width:0; padding:44px 32px 64px; }
   .view { display:none; max-width:680px; margin:0 auto; }
-  .view.on { display:block; animation:in .22s var(--ease); }
-  @keyframes in { from { opacity:0; transform:translateY(6px); } }
+  .view.on { display:block; } /* switching views is instant: it is done many times a session, often from the keyboard */
   h1 { font-size:28px; line-height:1.2; font-weight:700; letter-spacing:-.022em; text-wrap:balance; }
   h2 { font-size:17px; font-weight:600; letter-spacing:-.01em; margin:36px 0 10px; }
   .lede { color:var(--text2); margin-top:6px; max-width:52ch; }
@@ -91,55 +98,94 @@
 
   .picker, .tabbar { display:none; }
 
-  /* ---- Controls ---- */
+  /* ---- Glass controls ----
+     One material for every button and select: a translucent body that blurs what is behind it, a specular highlight along the
+     top, a faint shade along the bottom, a light-catching rim, and a soft offset shadow. A web approximation of Apple's glass. */
   .controls { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; margin:22px 0 12px; }
   .field { display:grid; gap:4px; font-size:12px; color:var(--text2); transition:opacity .2s; }
-  select { appearance:none; -webkit-appearance:none; height:36px; padding:0 30px 0 12px; border:0; border-radius:10px; background:var(--glass) no-repeat right 10px center / 10px;
+  .btn, select { height:36px; border:0; border-radius:999px; background-color:var(--glass); cursor:pointer;
+         box-shadow:inset 0 1px 0 var(--hi), inset 0 -1px 1px var(--lo), 0 0 0 .5px var(--edge), 0 1px 2px -1px var(--shade), 0 10px 22px -14px var(--shade);
+         -webkit-backdrop-filter:blur(24px) saturate(180%); backdrop-filter:blur(24px) saturate(180%); }
+  select { appearance:none; -webkit-appearance:none; padding:0 32px 0 14px; background-repeat:no-repeat; background-position:right 12px center; background-size:10px;
            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' fill='none' stroke='%238a8a8e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.5 5 1.5l3 3M2 7.5l3 3 3-3'/%3E%3C/svg%3E");
-           font-size:15px; color:var(--text); cursor:pointer; max-width:100%; }
-  select:hover { background-color:var(--glass-hover); }
+           font-size:15px; color:var(--text); max-width:100%; transition:background-color .2s; }
   .grow { flex:1; }
-  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:0 16px; border:0; border-radius:10px; background:var(--glass);
-         font-weight:500; cursor:pointer; white-space:nowrap; transition:background .18s, box-shadow .18s, transform .18s var(--ease), opacity .15s, filter .18s; }
-  .btn, select { box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge), 0 1px 2px -1px var(--shade), 0 8px 18px -12px var(--shade);
-         -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); }
-  .btn:hover { background:var(--glass-hover); transform:translateY(-1px); box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge), 0 2px 4px -2px var(--shade), 0 14px 24px -14px var(--shade); }
-  .btn:active { transform:scale(.97); box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge), 0 1px 2px -1px var(--shade); }
-  .btn.primary { background:linear-gradient(rgba(255,255,255,.24), rgba(255,255,255,0) 58%), var(--accent-fill); color:var(--on-accent);
-         box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 0 1px rgba(0,0,0,.08), 0 1px 2px -1px var(--shade), 0 10px 22px -12px var(--accent-fill); }
-  .btn.primary:hover { filter:brightness(1.07); box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 0 1px rgba(0,0,0,.08), 0 2px 4px -2px var(--shade), 0 16px 28px -14px var(--accent-fill); }
+  .btn { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 16px; font-weight:500; white-space:nowrap;
+         background-image:linear-gradient(var(--top), rgba(255,255,255,0) 60%);
+         transition:transform .12s var(--ease), background-color .2s, opacity .2s, filter .2s; }
+  .btn::before { content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none;
+         background:linear-gradient(150deg, var(--rim), rgba(255,255,255,0) 36%, rgba(255,255,255,0) 64%, color-mix(in srgb, var(--rim) 45%, transparent));
+         -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+  .btn:active { transform:scale(.97); filter:brightness(.96); }
+  .btn.primary { background-color:var(--accent-fill); background-image:linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,0) 56%); color:var(--on-accent);
+         box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 1px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.1), 0 1px 2px -1px var(--shade), 0 10px 22px -12px var(--accent-fill); }
+  .btn.primary::before { background:linear-gradient(150deg, rgba(255,255,255,.7), rgba(255,255,255,0) 40%, rgba(255,255,255,0) 66%, rgba(255,255,255,.25)); }
   .btn.primary kbd { background:rgba(127,127,127,.3); color:inherit; }
   .btn.danger { color:var(--bad); }
   .btn:disabled { opacity:.38; pointer-events:none; }
+  @media (hover:hover) and (pointer:fine) {
+    .nav:not([aria-current]):hover { background-color:var(--fill); }
+    .btn:hover, select:hover { background-color:var(--glass-hover); }
+    .btn.primary:hover { background-color:var(--accent-fill); filter:brightness(1.07); }
+    .btn.primary:active { filter:brightness(.96); }
+  }
   .themes { display:flex; flex-wrap:wrap; gap:8px; padding:14px 16px; }
   .theme i { width:16px; height:16px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(127,127,127,.45); }
-  .theme[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--accent-fill), 0 8px 18px -12px var(--shade); }
+  .theme[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--accent-fill), 0 10px 22px -14px var(--shade); }
+  .theme[aria-pressed=true]::before { display:none; }
+
+  /* ---- Surfaces: one soft offset shadow, plus a top light in dark themes ---- */
+  .stage, .list, .panel, .empty { border-radius:16px; background:var(--surface); box-shadow:inset 0 1px 0 var(--top), 0 1px 2px -1px var(--shade), 0 18px 40px -32px var(--shade); }
 
   /* ---- Drill ---- */
   .progress { height:3px; border-radius:2px; background:var(--fill); overflow:hidden; margin-bottom:10px; }
-  .progress i { display:block; height:100%; width:0; background:var(--accent-fill); border-radius:2px; transition:width .25s var(--ease); }
-  .stage { position:relative; display:grid; place-items:center; min-height:300px; padding:14px; border-radius:16px; background:var(--surface);
-           user-select:none; -webkit-user-select:none; transition:box-shadow .12s; } /* no background transition: stimulus colour must change in one frame */
-  .stage .idle { color:var(--text2); display:none; }
-  .fresh .stage .idle { display:block; }
+  .progress i { display:block; height:100%; width:100%; background:var(--accent-fill); border-radius:2px; transform:scaleX(0); transform-origin:left; transition:transform .25s var(--ease); }
+  .stage { position:relative; display:grid; place-items:center; min-height:300px; padding:14px;
+           user-select:none; -webkit-user-select:none; } /* no background transition: stimulus colour must change in one frame */
   .stage.ok { box-shadow:inset 0 0 0 3px var(--ok-fill); }
-  .stage.bad { box-shadow:inset 0 0 0 3px var(--bad-fill); }
+  .stage.bad { box-shadow:inset 0 0 0 3px var(--bad-fill); animation:shake .32s; }
   .lede, .note { transition:opacity .2s; }
   .drill.running .lede, .drill.running .note, .drill.running .field { opacity:.3; }
-  .stage.bad { animation:shake .26s; }
-  @keyframes shake { 20% { transform:translateX(-5px); } 50% { transform:translateX(5px); } 80% { transform:translateX(-3px); } }
-  @keyframes pop { from { transform:scale(.88); } }
+  @keyframes shake { 15% { transform:translateX(-6px); } 35% { transform:translateX(5px); } 55% { transform:translateX(-3px); } 78% { transform:translateX(1.5px); } }
+  @keyframes pop { from { transform:scale(.9); } }
   @keyframes rise { from { opacity:0; transform:translateY(8px); } }
+  @keyframes fade { from { opacity:0; } }
   .drill.running .field { pointer-events:none; }
   .status { min-height:24px; margin-top:14px; color:var(--text2); font-variant-numeric:tabular-nums; }
 
+  /* Before a run: what you did last time in this setting, so there is something to beat. */
+  .idle { display:none; width:100%; max-width:340px; text-align:center; color:var(--text2); }
+  .fresh .stage .idle { display:block; }
+  .done .stage, .done .answers { display:none; } /* after a run the result takes the stage's place; the next start brings the stage back */
+  .idle svg { display:block; width:100%; height:auto; overflow:visible; margin-bottom:14px; }
+  .idle .s-line { fill:none; stroke:var(--accent-fill); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+  .idle .s-dot { fill:var(--accent-fill); }
+  .idle .s-best { stroke:var(--line); stroke-dasharray:3 4; }
+  .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 16px; }
+  .facts dt { font-size:12px; }
+  .facts dd { color:var(--text); font-size:22px; font-weight:600; letter-spacing:-.02em; line-height:1.25; font-variant-numeric:tabular-nums; }
+  .idle .first { color:var(--text); font-size:17px; font-weight:600; margin-bottom:4px; }
+  .idle .how { font-size:13px; }
+  .idle .how .t { display:none; }
+
+  /* Countdown: covers the stage, counts in tenths, and the drill's own clock starts only when it reaches zero. */
+  .count { position:absolute; inset:0; z-index:2; display:grid; place-content:center; justify-items:center; gap:16px; border-radius:inherit; background:var(--surface); }
+  .count[hidden] { display:none; }
+  .count b { font-size:104px; line-height:1; font-weight:700; letter-spacing:-.03em; font-variant-numeric:tabular-nums; color:var(--text); }
+  .count i { width:132px; height:3px; border-radius:2px; background:var(--fill); overflow:hidden; }
+  .count i::after { content:""; display:block; height:100%; background:var(--accent-fill); transform-origin:left; animation:drain var(--secs, 3s) linear forwards; }
+  @keyframes drain { to { transform:scaleX(0); } }
+  .count span { font-size:13px; color:var(--text2); }
+
   .grid { display:grid; gap:6px; width:min(100%, 62vh, 520px); }
   .grid:empty { display:none; }
-  .grid button { aspect-ratio:1; padding:0; border:0; border-radius:12px; background:var(--fill); font-size:clamp(17px, 4.6vmin, 32px); font-weight:600;
-                 font-variant-numeric:tabular-nums; cursor:pointer; transition:background .12s, opacity .2s;
-                 box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge); }
-  .grid button.ok { background:var(--ok-fill); color:#fff; animation:pop .18s var(--ease); }
-  .grid button.bad { background:var(--bad-fill); color:#fff; animation:shake .26s; }
+  .grid button { aspect-ratio:1; padding:0; border:0; border-radius:12px; background-color:var(--fill); background-image:linear-gradient(var(--top), rgba(255,255,255,0) 70%);
+                 font-size:clamp(17px, 4.6vmin, 32px); font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer;
+                 transition:transform .1s var(--ease), background-color .12s, opacity .2s;
+                 box-shadow:inset 0 1px 0 var(--hi), inset 0 -1px 1px var(--lo), 0 0 0 .5px var(--edge), 0 1px 2px -1px var(--shade); } /* no blur here: up to 49 cells, and timing matters */
+  .grid button:active { transform:scale(.94); }
+  .grid button.ok { background-color:var(--ok-fill); color:#fff; animation:pop .18s var(--ease); }
+  .grid button.bad { background-color:var(--bad-fill); color:#fff; animation:shake .32s; }
   .grid button.dim { opacity:.22; }
   .grid button.hide { visibility:hidden; }
 
@@ -157,81 +203,126 @@
   .stage[data-s=foul], .stage[data-s=shown] { background:var(--fill2); }
   .msg { font-size:34px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; text-align:center; }
 
-  /* ---- Result ---- */
-  .result { animation:settle .5s var(--ease); }
-  @keyframes settle { from { opacity:0; transform:translateY(10px); filter:blur(6px); } }
+  /* ---- Result: the one authored moment. The number counts up, the rows rise, the mark lands on your own history. ---- */
+  .result { animation:rise .45s var(--ease); }
   .result .num { font-size:64px; line-height:1.05; font-weight:700; letter-spacing:-.03em; color:var(--text); font-variant-numeric:tabular-nums; }
   .result .num small { font-size:17px; font-weight:500; letter-spacing:0; color:var(--text2); margin-left:6px; }
   .tag { display:inline-block; margin-left:10px; padding:3px 9px; border-radius:99px; background:var(--fill); font-size:12px; font-weight:500; letter-spacing:0; color:var(--text2); vertical-align:middle; }
-  .tag.pb { background:var(--accent-fill); color:var(--on-accent); animation:tagin .5s var(--ease) .3s backwards; }
-  @keyframes tagin { from { opacity:0; transform:scale(.6); } }
+  .tag.pb { background:var(--accent-fill); color:var(--on-accent); animation:tagin .45s var(--ease) .55s backwards; }
+  @keyframes tagin { from { opacity:0; transform:scale(.9); } }
   .result .row { animation:rise .45s var(--ease) backwards; }
   .result .row:nth-child(1) { animation-delay:.12s; } .result .row:nth-child(2) { animation-delay:.17s; } .result .row:nth-child(3) { animation-delay:.22s; }
   .result .row:nth-child(4) { animation-delay:.27s; } .result .row:nth-child(5) { animation-delay:.32s; } .result .row:nth-child(n+6) { animation-delay:.37s; }
+  .where { margin-top:18px; animation:fade .4s .3s backwards; }
+  .strip { position:relative; height:26px; margin:0 3px; }
+  .strip::before { content:""; position:absolute; left:-3px; right:-3px; top:12px; height:2px; border-radius:1px; background:var(--fill2); }
+  .strip i { position:absolute; top:9px; width:2px; height:8px; margin-left:-1px; border-radius:1px; background:var(--text2); opacity:.4; }
+  .strip b { position:absolute; top:3px; width:4px; height:20px; margin-left:-2px; border-radius:2px; background:var(--accent-fill); animation:mark .4s var(--ease) .6s backwards; }
+  @keyframes mark { from { opacity:0; transform:scaleY(.5); } }
+  .strip-cap { display:flex; justify-content:space-between; gap:12px; font-size:12px; color:var(--text2); }
 
   /* ---- Lists, records ---- */
-  .list { border-radius:16px; background:var(--surface); overflow:hidden; }
+  .list { overflow:hidden; }
   .row { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:44px; padding:9px 16px; }
   .row + .row { box-shadow:inset 0 1px 0 var(--line); }
   .row > span:first-child { color:var(--text2); }
   .row > :last-child { text-align:right; font-variant-numeric:tabular-nums; }
   .row em { font-style:normal; color:var(--text2); }
-  .verdict { animation:rise .4s var(--ease); margin-top:22px; font-size:19px; line-height:1.4; font-weight:500; letter-spacing:-.01em; max-width:34em; text-wrap:pretty; }
-  .panel { border-radius:16px; background:var(--surface); padding:14px 12px 8px; }
+  .verdict { margin-top:22px; font-size:19px; line-height:1.4; font-weight:500; letter-spacing:-.01em; max-width:34em; text-wrap:pretty; }
+  .panel { padding:14px 12px 8px; }
   .panel svg { display:block; width:100%; height:auto; overflow:visible; }
+  .trend svg { touch-action:pan-y; cursor:crosshair; }
+  .readout { min-height:20px; padding:0 4px 8px; font-size:13px; color:var(--text2); font-variant-numeric:tabular-nums; }
+  .readout b { color:var(--text); font-weight:600; }
   .c-axis { fill:var(--text2); font:11px var(--font); font-variant-numeric:tabular-nums; }
   .c-grid { stroke:var(--line); }
   .c-dot { fill:var(--text2); opacity:.55; }
-  .c-roll { fill:none; stroke:var(--accent-fill); stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; stroke-dasharray:1; animation:draw 1s var(--ease); }
+  .c-guide { stroke:var(--text2); stroke-width:1; opacity:.5; }
+  .c-hot { fill:var(--accent-fill); stroke:var(--surface); stroke-width:2; }
+  .c-roll { fill:none; stroke:var(--accent-fill); stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; stroke-dasharray:1; animation:draw .9s var(--ease); }
   @keyframes draw { from { stroke-dashoffset:1; } }
   .c-trend { fill:none; stroke:var(--text); stroke-width:1.2; stroke-dasharray:4 4; opacity:.6; animation:fade .5s .5s backwards; }
-  @keyframes fade { from { opacity:0; } }
   .c-bar { fill:var(--accent-fill); opacity:.8; transform-box:fill-box; transform-origin:bottom; animation:grow .5s var(--ease) backwards; animation-delay:calc(var(--i) * 30ms); }
-  @keyframes grow { from { transform:scaleY(0); } }
+  @keyframes grow { from { transform:scaleY(.08); } }
   .c-mean { stroke:var(--text); stroke-width:1.2; }
   .legend { display:flex; flex-wrap:wrap; gap:4px 16px; padding:6px 4px 4px; font-size:12px; color:var(--text2); }
+  .cal { display:grid; grid-auto-flow:column; grid-template-rows:repeat(7, 1fr); gap:3px; padding:4px 4px 8px; }
+  .cal i, .scale i { aspect-ratio:1; border-radius:22%; background:var(--fill); }
+  .cal i[data-l="1"], .scale i[data-l="1"] { background:color-mix(in srgb, var(--accent-fill) 30%, var(--fill)); }
+  .cal i[data-l="2"], .scale i[data-l="2"] { background:color-mix(in srgb, var(--accent-fill) 55%, var(--fill)); }
+  .cal i[data-l="3"], .scale i[data-l="3"] { background:color-mix(in srgb, var(--accent-fill) 78%, var(--fill)); }
+  .cal i[data-l="4"], .scale i[data-l="4"] { background:var(--accent-fill); }
+  .cal i.now { box-shadow:0 0 0 1.5px var(--text); }
+  .cal i.off { visibility:hidden; }
+  .scale { display:inline-flex; align-items:center; gap:3px; }
+  .scale i { width:10px; }
   table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   th, td { padding:9px 16px; text-align:right; }
   th:first-child, td:first-child { text-align:left; }
   th { font-size:12px; font-weight:400; color:var(--text2); }
   tr + tr td { box-shadow:inset 0 1px 0 var(--line); }
-  .empty { padding:44px 24px; text-align:center; color:var(--text2); border-radius:16px; background:var(--surface); margin-top:22px; }
+  .empty { padding:44px 24px; text-align:center; color:var(--text2); margin-top:22px; }
   .empty b { display:block; color:var(--text); font-size:17px; font-weight:600; margin-bottom:4px; }
+
+  /* ---- New-version notice: floats in from the bottom, never during a run ---- */
+  .toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); z-index:9; display:flex; align-items:center; gap:6px; padding:6px 6px 6px 18px; border-radius:999px;
+           font-size:14px; white-space:nowrap; background:var(--chrome); -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%);
+           box-shadow:inset 0 1px 0 var(--hi), 0 0 0 .5px var(--edge), 0 2px 6px -2px var(--shade), 0 24px 48px -20px var(--shade);
+           transform:translate(-50%, 16px); opacity:0; visibility:hidden; transition:transform .4s var(--ease), opacity .25s, visibility 0s .4s; }
+  .toast.on { transform:translate(-50%, 0); opacity:1; visibility:visible; transition:transform .4s var(--ease), opacity .25s; }
+  .toast .btn { height:32px; padding:0 14px; }
+  .toast .later { box-shadow:none; background:none; color:var(--text2); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .toast .later::before { display:none; }
 
   /* ---- Phone ---- */
   @media (max-width:760px) {
     .app { display:block; }
     .side { display:none; }
-    main { padding:14px 16px calc(96px + env(safe-area-inset-bottom)); }
+    main { padding:calc(14px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom)); }
     .topbrand { display:flex; padding:0 0 12px; }
     h1 { font-size:26px; }
-    .picker { display:flex; gap:6px; overflow-x:auto; margin:0 -16px 18px; padding:2px 16px; scrollbar-width:none; }
+    .picker { display:flex; gap:6px; overflow-x:auto; margin:0 -16px 18px; padding:4px 16px 8px; scrollbar-width:none; transition:opacity .2s; }
     .picker::-webkit-scrollbar { display:none; }
     .picker button { flex:none; height:34px; padding:0 14px; border:0; border-radius:99px; background:var(--glass); font-size:14px; cursor:pointer;
-                     box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--edge); transition:transform .15s var(--ease); }
+                     box-shadow:inset 0 1px 0 var(--hi), inset 0 -1px 1px var(--lo), 0 0 0 .5px var(--edge), 0 6px 14px -10px var(--shade); transition:transform .12s var(--ease); }
     .picker button:active { transform:scale(.96); }
-    .picker button[aria-current=page] { background:linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,0) 60%), var(--accent-fill); color:var(--on-accent); font-weight:500; }
-    .tabbar { display:grid; grid-template-columns:repeat(3,1fr); position:fixed; inset:auto 0 0; z-index:5; padding:6px 8px calc(6px + env(safe-area-inset-bottom));
-              background:var(--chrome); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-top:1px solid var(--line); }
-    .tabbar button { display:grid; justify-items:center; gap:2px; padding:4px 0; border:0; background:none; font-size:11px; color:var(--text2); cursor:pointer; }
+    .picker button[aria-current=page] { background:linear-gradient(rgba(255,255,255,.26), rgba(255,255,255,0) 60%), var(--accent-fill); color:var(--on-accent); font-weight:500;
+                     box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 1px rgba(0,0,0,.14), 0 8px 16px -10px var(--accent-fill); }
+    /* Floating glass tab bar. The selection lens slides between tabs; the whole bar leaves while a drill runs. */
+    .tabbar { display:grid; grid-template-columns:repeat(3,1fr); position:fixed; left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:5; padding:5px; border-radius:30px;
+              background:var(--chrome); -webkit-backdrop-filter:saturate(180%) blur(30px); backdrop-filter:saturate(180%) blur(30px);
+              box-shadow:inset 0 1px 0 var(--hi), 0 0 0 .5px var(--edge), 0 2px 6px -2px var(--shade), 0 22px 44px -18px var(--shade);
+              transition:transform .4s var(--ease), opacity .25s; }
+    .tabbar::before { content:""; position:absolute; top:5px; bottom:5px; left:5px; width:calc((100% - 10px) / 3); border-radius:25px; background:var(--fill);
+              box-shadow:inset 0 1px 0 var(--hi), inset 0 -1px 1px var(--lo); transform:translateX(calc(var(--tab, 0) * 100%)); transition:transform .32s var(--ease); }
+    .tabbar button { position:relative; display:grid; justify-items:center; gap:1px; padding:6px 0 5px; border:0; background:none; font-size:11px; color:var(--text2); cursor:pointer; }
     .tabbar button[aria-current=page] { color:var(--accent); }
-    .tabbar svg.ic { width:24px; height:24px; transition:transform .15s var(--ease); }
-    .tabbar button:active svg.ic { transform:scale(.86); }
+    .tabbar svg.ic { width:24px; height:24px; transition:transform .12s var(--ease); }
+    .tabbar button:active svg.ic { transform:scale(.88); }
+    .in-run .tabbar { transform:translateY(calc(100% + 28px + env(safe-area-inset-bottom))); opacity:0; pointer-events:none; }
+    .in-run .picker { opacity:0; pointer-events:none; }
+    .toast { bottom:calc(88px + env(safe-area-inset-bottom)); }
     .stage { min-height:260px; }
-    .word, .letter { font-size:88px; }
+    .word, .letter, .count b { font-size:88px; }
     .controls .grow { flex-basis:100%; height:0; }
     .controls .btn { flex:1; }
     .row { flex-wrap:wrap; gap:2px 16px; }
     .c-axis { font-size:20px; }
     .c-dot { r:4px; }
+    .cal { gap:2px; }
   }
   @media (pointer:coarse) {
     .btn, select { height:44px; }
-    .btn:hover { transform:none; }
-    .btn kbd, .answers kbd, .idle kbd { display:none; }
+    .toast .btn { height:36px; }
+    .btn kbd, .answers kbd { display:none; }
+    .idle .how .k { display:none; } .idle .how .t { display:inline; }
   }
-  @media (prefers-reduced-transparency:reduce) { .tabbar { background:var(--bg); } .btn:not(.primary), select { background-color:var(--surface); }
-    .tabbar, .btn, select { -webkit-backdrop-filter:none; backdrop-filter:none; } }
+  @media (prefers-reduced-transparency:reduce) {
+    .tabbar, .toast { background:var(--bg); } .btn:not(.primary), select { background-color:var(--surface); }
+    .tabbar, .toast, .btn, select { -webkit-backdrop-filter:none; backdrop-filter:none; }
+  }
+  @media (prefers-contrast:more) { .btn, select, .stage, .list, .panel { outline:1px solid var(--text2); } }
+  /* Reduced motion: no movement. The countdown digits and one-frame stimulus changes are information, not motion, and stay. */
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -239,6 +330,7 @@
 <div class="app">
   <aside class="side">
     <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent-fill)"/><circle cx="16" cy="16" r="7.6" fill="none" stroke="var(--on-accent)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="38.2 9.6" transform="rotate(-62 16 16)"/><circle cx="16" cy="16" r="2.7" fill="var(--on-accent)"/></svg>Reflex Lab</div>
+    <i class="ind" id="ind"></i>
     <div class="cap">训练</div>
     <div id="sideDrills"></div>
     <div class="cap">数据</div>
@@ -266,6 +358,10 @@
       <h1>设置</h1>
       <h2>外观</h2>
       <div class="list"><div class="themes" id="themes" role="group" aria-label="主题"></div></div>
+      <h2>训练</h2>
+      <div class="list">
+        <div class="row"><span>开始前倒计时</span><select id="selCount" aria-label="开始前倒计时"><option value="3">3 秒</option><option value="0">关闭</option></select></div>
+      </div>
       <h2>快捷键</h2>
       <div class="list">
         <div class="row"><span>重新开始</span><button class="btn" data-bind="keyRestart"></button></div>
@@ -286,6 +382,8 @@
     </section>
   </main>
 </div>
+
+<div class="toast" id="toast" role="status"><span>有新版本</span><button class="btn later" id="toastLater">稍后</button><button class="btn primary" id="toastGo">刷新</button></div>
 
 <nav class="tabbar">
   <button data-go="drill"><svg class="ic" viewBox="0 0 20 20"><path d="M11 2.8 4.8 11.2h4.8L9 17.2l6.2-8.4h-4.8z"/></svg>训练</button>
@@ -364,12 +462,12 @@ const S = {
 };
 
 // ---------- Preferences (small, synchronous; localStorage when available) ----------
-const prefs = { theme: 'auto', keyRestart: 'r', keyStop: 'Delete', last: 'schulte' };
+const prefs = { theme: 'auto', keyRestart: 'r', keyStop: 'Delete', last: 'schulte', countdown: 3 };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('ft-prefs') || '{}')); } catch {}
 const setPref = (k, v) => { prefs[k] = v; try { localStorage.setItem('ft-prefs', JSON.stringify(prefs)); } catch {} };
-// [id, label, swatch colours]. The last two are colour schemes in the spirit of aim trainers, not their assets.
+// [id, label, swatch colours]. The ids 'aimlab' and 'kovaak' are kept because they are stored in people's preferences.
 const THEMES = [['auto', '跟随系统', '#f5f5f7', '#1c1c1e'], ['light', '浅色', '#ffffff', '#0071e3'], ['dark', '深色', '#1c1c1e', '#0a84ff'], ['gold', '黑金', '#0a0908', '#d4af37'],
-                ['mono', '黑白', '#060606', '#f2f2f2'], ['aimlab', 'Aim Lab 风格', '#0b111e', '#18d6c8'], ['kovaak', 'KovaaK 风格', '#111111', '#ff7a1a']];
+                ['mono', '黑白', '#060606', '#f2f2f2'], ['aimlab', '青蓝', '#0b111e', '#18d6c8'], ['kovaak', '橙炭', '#111111', '#ff7a1a']];
 $('#themes').innerHTML = THEMES.map(([v, label, c1, c2]) => `<button class="btn theme" data-v="${v}"><i style="background:linear-gradient(135deg, ${c1} 50%, ${c2} 50%)"></i>${label}</button>`).join('');
 const applyTheme = () => {
   if (!THEMES.some(t => t[0] === prefs.theme)) prefs.theme = 'auto';
@@ -423,10 +521,15 @@ const DR = {
            { k: 'mark', label: '点对后', def: 'keep', vals: [['keep', '保持不变（经典）'], ['dim', '变暗'], ['hide', '消失']] }],
     cfg: o => `${o.size}×${o.size} · ${MARK[o.mark]}`,
     stage: '<div class="grid"></div>',
+    prep(r) { // empty cells hold the grid's size so nothing moves when the numbers appear
+      const n = +opt('schulte', 'size'), g = $('.grid', r.stage);
+      g.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+      g.innerHTML = '<button class="hide" tabindex="-1"></button>'.repeat(n * n);
+    },
     start(r) {
       const n = +opt('schulte', 'size'), mark = opt('schulte', 'mark'), total = n * n, g = $('.grid', r.stage), t0 = now();
       let next = 1, errors = 0;
-      g.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+      g.textContent = '';
       r.say('找 1');
       shuffle([...Array(total).keys()]).forEach(i => {
         const b = document.createElement('button');
@@ -435,7 +538,7 @@ const DR = {
           e.preventDefault();
           if (run !== r || next > total) return;
           if (i + 1 !== next) { errors++; return flash(b, 'bad'); }
-          if (mark === 'keep') flash(b, 'ok'); else b.classList.add(mark);
+          if (mark === 'keep') flash(b, 'ok'); else { b.classList.add(mark); buzz(8); }
           r.progress(next / total);
           if (++next > total) return finish(+((now() - t0) / 1000).toFixed(2), total / (total + errors), [['错误', errors + ' 次']], { errors });
           r.say('找 ' + next);
@@ -597,7 +700,10 @@ const rowsAll = async () => (await store.all()).map(r => ({ ...r, cfg: cfgOf(r) 
 const keyLabel = k => k === ' ' ? '空格' : k.length === 1 ? k.toUpperCase() : k;
 const dayOf = t => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5); // local calendar day number
 const dayLabel = d => new Date(d * 864e5).toISOString().slice(0, 10);
-const flash = (el, cls) => { el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 180); };
+// Haptics fire in the same tick as the visual feedback. Android only; iOS Safari has no vibration API.
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const flash = (el, cls) => { buzz(cls === 'bad' ? 28 : 8); el.classList.add(cls); setTimeout(() => el.classList.remove(cls), cls === 'bad' ? 330 : 180); };
 const kv = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
 
 // ---------- Build the drill views ----------
@@ -614,7 +720,7 @@ $('#drillViews').innerHTML = IDS.map(id => { const d = DR[id]; return `
       <button class="btn primary start"><span>开始</span><kbd></kbd></button>
     </div>
     <div class="progress"><i></i></div>
-    <div class="stage">${d.stage}<p class="idle">准备好就开始</p></div>
+    <div class="stage">${d.stage}<div class="idle"></div><div class="count" hidden></div></div>
     ${d.after || ''}
     <div class="status" aria-live="polite"></div>
     <p class="note" style="margin-top:14px">${d.note}</p>
@@ -624,7 +730,7 @@ IDS.forEach(id => {
   const v = $('#v-' + id), st = $('.stage', v);
   $('.start', v).onclick = () => start(id);
   $('.stop', v).onclick = stop;
-  $$('select[data-opt]', v).forEach(s => { s.value = opt(id, s.dataset.opt); s.onchange = () => setPref(id + '.' + s.dataset.opt, s.value); });
+  $$('select[data-opt]', v).forEach(s => { s.value = opt(id, s.dataset.opt); s.onchange = () => { setPref(id + '.' + s.dataset.opt, s.value); paintIdle(id); }; });
   st.addEventListener('pointerdown', e => { if (run && run.stage === st && run.onTap) { e.preventDefault(); run.onTap(stamp(e)); } });
   $$('[data-ans]', v).forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if (run && run.answer) run.answer(+b.dataset.ans, stamp(e)); }));
 });
@@ -644,21 +750,41 @@ function endRun() {
   run.timers.forEach(clearTimeout); run = null;
   v.classList.remove('running'); v.classList.add('fresh');
   $('.start span', v).textContent = '开始'; $('.stop', v).disabled = true;
-  $('.progress i', v).style.width = '0';
+  $('.progress i', v).style.transform = '';
+  $('.count', st).hidden = true; document.body.classList.remove('in-run');
   st.removeAttribute('data-s'); st.classList.remove('ok', 'bad');
   $$('.grid, .word, .letter, .msg', st).forEach(e => { e.textContent = ''; });
   $$('.shape', st).forEach(e => { e.className = 'shape'; });
+  showUpdate();
 }
 function start(id) {
   endRun();
   if (document.activeElement) document.activeElement.blur(); // so Space answers instead of re-clicking a button
   const v = $('#v-' + id);
   run = { id, v, cfg: cfgNow(id), timers: [], stage: $('.stage', v), onKey: null, onTap: null, answer: null,
-          progress: f => { $('.progress i', v).style.width = f * 100 + '%'; }, say: t => { $('.status', v).textContent = t; } };
-  v.classList.remove('fresh'); v.classList.add('running');
+          progress: f => { $('.progress i', v).style.transform = `scaleX(${f})`; }, say: t => { $('.status', v).textContent = t; } };
+  v.classList.remove('fresh', 'done'); v.classList.add('running');
+  document.body.classList.add('in-run'); $('#toast').classList.remove('on');
   $('.start span', v).textContent = '重新开始'; $('.stop', v).disabled = false;
   run.say('');
-  DR[id].start(run);
+  const r = run, d = DR[id], secs = Math.max(0, Math.min(10, +prefs.countdown || 0));
+  if (d.prep) d.prep(r);
+  if (!secs) return d.start(r);
+  // Countdown. The run already exists, so stop, restart and leaving the page all work during it; presses do nothing
+  // because the drill has not installed its handlers yet. The drill takes its own start time when it begins.
+  const c = $('.count', v), t0 = now();
+  c.style.setProperty('--secs', secs + 's');
+  c.innerHTML = '<b></b><i></i><span>准备</span>'; c.hidden = false;
+  const num = c.firstChild; let last = '';
+  const tick = () => {
+    if (run !== r) return;
+    const left = secs - (now() - t0) / 1000;
+    if (left <= 0) { c.hidden = true; return d.start(r); }
+    const text = (Math.ceil(left * 10) / 10).toFixed(1);
+    if (text !== last) num.textContent = last = text;
+    requestAnimationFrame(tick);
+  };
+  tick();
 }
 function abort(text) { if (!run) return; const v = run.v; endRun(); $('.status', v).textContent = text; }
 function stop() { abort('已停止，这次不记录。'); }
@@ -671,12 +797,23 @@ async function finish(score, acc, detail, extra = {}) {
     past = (await rowsAll()).filter(r => r.drill === id && r.cfg === cfg);
     await store.add([{ t: Date.now(), drill: id, cfg, score, acc, ...extra }]);
   } catch { saved = false; }
-  paintToday();
+  paintToday(); paintIdle(id);
   if (run && run.v === v) return; // already restarted
+  v.classList.add('done');
   const ys = past.map(r => r.score), best = ys.length ? (d.higher ? Math.max(...ys) : Math.min(...ys)) : null;
   const pb = best !== null && (d.higher ? score > best : score < best), prev = ys.slice(-7);
+  // Where this run sits among your own earlier runs in the same setting. Shown from 5 earlier runs on.
+  let where = '';
+  if (ys.length >= 5) {
+    const lo = Math.min(score, ...ys), hi = Math.max(score, ...ys), at = x => hi === lo ? 50 : (x - lo) / (hi - lo) * 100;
+    const rank = ys.filter(x => d.higher ? x > score : x < score).length + 1;
+    where = `<div class="where"><div class="strip" aria-hidden="true">${ys.slice(-120).map(x => `<i style="left:${at(x).toFixed(2)}%"></i>`).join('')}<b style="left:${at(score).toFixed(2)}%"></b></div>
+      <div class="strip-cap"><span>${fmt(id, lo)}</span><span>在你的 ${ys.length + 1} 次记录中排第 ${rank}</span><span>${fmt(id, hi)}</span></div></div>`;
+  }
+  if (pb) buzz([12, 70, 24]);
   $('.status', v).innerHTML = `<div class="result">
-    <div class="num">${fmt(id, score)}<small>${d.unit}</small>${pb ? '<span class="tag pb">新纪录</span>' : best === null ? '<span class="tag">首次记录</span>' : ''}</div>
+    <div class="num"><span class="n">${fmt(id, score)}</span><small>${d.unit}</small>${pb ? '<span class="tag pb">新纪录</span>' : best === null ? '<span class="tag">首次记录</span>' : ''}</div>
+    ${where}
     <div class="list" style="margin-top:14px">
       ${detail.map(([k, val]) => kv(k, val)).join('')}
       ${best !== null ? kv(pb ? '此前最佳' : '个人最佳', `${fmt(id, best)} ${d.unit}`) : ''}
@@ -685,23 +822,72 @@ async function finish(score, acc, detail, extra = {}) {
     </div>
     ${saved ? '' : '<p class="note" style="margin-top:8px">保存失败，这次成绩没有记录。</p>'}
   </div>`;
+  countUp($('.status .n', v), score, d.dp || 0);
+}
+// The result number runs up to its value. Script-driven, so it checks the reduced-motion setting itself.
+function countUp(el, to, dp) {
+  if (calm.matches || !isFinite(to) || !to) return;
+  const t0 = now(), D = 600;
+  const f = () => {
+    if (!el.isConnected) return;
+    const p = Math.min(1, (now() - t0) / D);
+    el.textContent = (to * (1 - Math.pow(1 - p, 4))).toFixed(dp);
+    if (p < 1) requestAnimationFrame(f);
+  };
+  f();
+}
+
+// ---------- Before a run: last, best and recent runs for the current setting ----------
+let idleTurn = 0;
+async function paintIdle(id) {
+  const turn = ++idleTurn, el = $('#v-' + id + ' .idle'), d = DR[id], cfg = cfgNow(id);
+  let ys = [];
+  try { ys = (await rowsAll()).filter(r => r.drill === id && r.cfg === cfg).map(r => r.score); } catch {}
+  if (turn !== idleTurn) return;
+  const how = `<p class="how"><span class="k">按 <kbd>${esc(keyLabel(prefs.keyRestart))}</kbd> 开始</span><span class="t">点“开始”</span></p>`;
+  if (!ys.length) return void (el.innerHTML = `<p class="first">${cfg ? '这个设置还没有记录' : '还没有记录'}</p>${how}`);
+  const best = d.higher ? Math.max(...ys) : Math.min(...ys), last = ys[ys.length - 1], rec = ys.slice(-7), y = ys.slice(-30);
+  let spark = '';
+  if (y.length >= 3) {
+    const W = 320, H = 56, lo = Math.min(...y), hi = Math.max(...y), X = i => 4 + i / (y.length - 1) * (W - 8), Y = v => hi === lo ? H / 2 : 5 + (hi - v) / (hi - lo) * (H - 10);
+    spark = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="最近 ${y.length} 次成绩">
+      <line class="s-best" x1="0" x2="${W}" y1="${Y(best)}" y2="${Y(best)}"/>
+      <polyline class="s-line" points="${y.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>
+      <circle class="s-dot" cx="${X(y.length - 1)}" cy="${Y(last)}" r="3.5"/></svg>`;
+  }
+  el.innerHTML = `${spark}<dl class="facts">
+    <div><dt>上次</dt><dd>${fmt(id, last)}</dd></div><div><dt>最佳</dt><dd>${fmt(id, best)}</dd></div>
+    <div><dt>近 ${rec.length} 次平均</dt><dd>${fmt(id, S.mean(rec), 1)}</dd></div></dl>
+    <p class="how" style="margin-bottom:6px">单位：${d.unit}，${d.higher ? '越高越好' : '越低越好'}${y.length >= 3 ? '。虚线是最佳' : ''}</p>${how}`;
 }
 
 // ---------- Navigation ----------
 function go(id) {
   if (id === 'drill') id = prefs.last in DR ? prefs.last : IDS[0];
   if (run && run.id !== id) endRun();
+  if (id !== view) $$('.drill.done').forEach(v => { v.classList.toggle('done', false); $('.status', v).textContent = ''; });
   view = id;
   const isDrill = id in DR;
   if (isDrill) setPref('last', id);
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + id));
   $$('[data-go]').forEach(b => { const g = b.dataset.go; if (g === id || (g === 'drill' && isDrill)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  placeInd();
+  $('.tabbar').style.setProperty('--tab', isDrill ? 0 : id === 'stats' ? 1 : 2);
+  if (isDrill) paintIdle(id);
   $('#picker').style.display = isDrill ? '' : 'none';
   const pill = $('#picker [aria-current]'); if (pill && pill.offsetParent) pill.scrollIntoView({ inline: 'center', block: 'nearest' });
   if (id === 'stats') renderStats();
   if (id === 'settings') renderSettings();
   scrollTo(0, 0);
 }
+// The sidebar's selection pill. Placed without animation the first time and whenever the sidebar was hidden (phone width).
+function placeInd() {
+  const cur = $('.side .nav[aria-current]'), ind = $('#ind');
+  if (!cur || !cur.offsetHeight) return ind.classList.toggle('on', false);
+  ind.style.height = cur.offsetHeight + 'px'; ind.style.transform = `translateY(${cur.offsetTop}px)`;
+  ind.offsetWidth; ind.classList.add('on');
+}
+addEventListener('resize', placeInd);
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 
 // ---------- Keyboard ----------
@@ -760,6 +946,7 @@ function lineChart(id, y, ts, first) {
     ${y.map((v, i) => `<circle class="c-dot" cx="${X(i)}" cy="${Y(v)}" r="2.6"/>`).join('')}
     ${n >= 3 ? `<polyline class="c-roll" pathLength="1" points="${roll.map((v, i) => `${X(i)},${Y(v)}`).join(' ')}"/>` : ''}
     ${ts ? `<line class="c-trend" x1="${X(0)}" y1="${clampY(ts.intercept)}" x2="${X(n - 1)}" y2="${clampY(ts.intercept + ts.slope * (n - 1))}"/>` : ''}
+    <line class="c-guide" y1="${T}" y2="${H - B}" visibility="hidden"/><circle class="c-hot" r="5" visibility="hidden"/>
   </svg>`;
 }
 function histogram(id, y, m) {
@@ -805,7 +992,17 @@ async function renderStats() {
     : `成绩在变差：每 10 次训练${d.higher ? '下降' : '增加'} ${F(Math.abs(ts.slope * 10), 1)} ${u}，这个趋势在统计上显著。`;
   else verdict = '成绩在正常波动范围内，目前还不能确认是在进步还是退步。';
 
-  const byDay = [...days].sort((p, q) => q - p).slice(0, 10).map(day => {
+  // Training calendar: the last 26 weeks, one column per week (Monday on top), shade by number of runs that day.
+  const perDay = new Map(); rows.forEach(r => { const k = dayOf(r.t); perDay.set(k, (perDay.get(k) || 0) + 1); });
+  const today = dayOf(Date.now()), wd = (new Date().getDay() + 6) % 7, WEEKS = 26, d0 = today - wd - (WEEKS - 1) * 7;
+  let cal = '', active = 0, longest = 0, streak = 0;
+  for (let k = d0; k < d0 + WEEKS * 7; k++) {
+    const c = perDay.get(k) || 0;
+    if (k <= today) { if (c) { active++; longest = Math.max(longest, ++streak); } else streak = 0; }
+    cal += k > today ? '<i class="off"></i>' : `<i data-l="${c >= 5 ? 4 : c >= 3 ? 3 : c}"${k === today ? ' class="now"' : ''} title="${dayLabel(k)}：${c} 次"></i>`;
+  }
+
+  const byDay = [...days].sort((p, q) => q - p).slice(0, 7).map(day => {
     const s = rows.filter(r => dayOf(r.t) === day).map(r => r.score);
     return `<tr><td>${dayLabel(day)}</td><td>${s.length}</td><td>${F(S.mean(s), 1)}</td><td>${F(d.higher ? Math.max(...s) : Math.min(...s))}</td></tr>`;
   }).join('');
@@ -825,7 +1022,7 @@ async function renderStats() {
       ${within.length ? kv('单次内波动', `${S.mean(within).toFixed(0)} 毫秒 <em>· 近 ${within.length} 次</em>`) : ''}
     </div>
     <h2>趋势</h2>
-    <div class="panel">${lineChart(id, yc, tsc, n - yc.length + 1)}
+    <div class="panel trend"><div class="readout" id="readout"></div>${lineChart(id, yc, tsc, n - yc.length + 1)}
       <div class="legend"><span>圆点：每次成绩</span>${n >= 3 ? '<span>蓝线：近 7 次滑动平均</span>' : ''}${ts ? '<span>虚线：整体趋势</span>' : ''}<span>${d.higher ? '越高越好' : '越低越好'}</span>${n > yc.length ? `<span>图中只画最近 ${yc.length} 次</span>` : ''}</div></div>
     ${ts ? `<div class="list" style="margin-top:10px">
       ${kv('趋势斜率', `${signed(ts.slope * 10, 1)} ${u} <em>/ 10 次</em>`)}
@@ -833,10 +1030,30 @@ async function renderStats() {
       ${cmp ? kv(`最近 ${k} 次对比此前 ${k} 次`, `${F(cmp.mb, 1)} 对 ${F(cmp.ma, 1)} ${u}`) + kv('两段差异', `${signed(cmp.mb - cmp.ma, 1)} ${u} <em>· ${pfmt(cmp.p)}，${cmp.p < 0.05 ? '显著' : '不显著'}</em>`) : ''}
     </div>` : ''}
     ${n >= 5 ? `<h2>成绩分布</h2><div class="panel">${histogram(id, y, m)}<div class="legend"><span>竖线：平均值</span><span>单位：${u}</span></div></div>` : ''}
-    <h2>按天</h2>
+    <h2>训练日历</h2>
+    <div class="panel"><div class="cal" role="img" aria-label="近 ${WEEKS} 周里有 ${active} 天训练过，最长连续 ${longest} 天">${cal}</div>
+      <div class="legend"><span>近 ${WEEKS} 周 · ${active} 天训练过 · 最长连续 ${longest} 天</span><span class="scale">少 <i></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> 多</span><span>带框的是今天</span></div></div>
+    <h2>最近 7 个训练日</h2>
     <div class="list"><table><tr><th>日期</th><th>次数</th><th>平均</th><th>最佳</th></tr>${byDay}</table></div>
     <h2>方法说明</h2>
     <p class="note">置信区间用自助法（bootstrap）重采样 2000 次得到，表示真实平均水平大概率落在的范围。趋势斜率用 Theil-Sen 估计，取所有两两成绩连线斜率的中位数，不易被个别失常的成绩带偏。趋势显著性用 Mann-Kendall 检验，两段对比用置换检验。p 小于 0.05 记为显著，表示这种变化不太可能只是随机波动。记录少于 8 次时不判断趋势。不同设置的成绩互相不可比，所以分开统计。</p>`;
+
+  // Chart readout: the latest run by default; hover or drag across the chart to read any single run.
+  const svg = $('#stBody .trend svg'), out = $('#readout'), dots = $$('.c-dot', svg), guide = $('.c-guide', svg), hot = $('.c-hot', svg), shown = rows.slice(-yc.length);
+  const read = i => `第 ${n - yc.length + i + 1} 次 · <b>${F(yc[i])} ${u}</b> · ${dayLabel(dayOf(shown[i].t))}`;
+  const rest = () => { out.innerHTML = '最近：' + read(yc.length - 1); guide.setAttribute('visibility', 'hidden'); hot.setAttribute('visibility', 'hidden'); };
+  const scrub = e => {
+    const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 680;
+    let i = 0, far = Infinity;
+    dots.forEach((c, j) => { const dx = Math.abs(c.cx.baseVal.value - x); if (dx < far) { far = dx; i = j; } });
+    const cx = dots[i].getAttribute('cx');
+    guide.setAttribute('x1', cx); guide.setAttribute('x2', cx); hot.setAttribute('cx', cx); hot.setAttribute('cy', dots[i].getAttribute('cy'));
+    guide.setAttribute('visibility', 'visible'); hot.setAttribute('visibility', 'visible');
+    out.innerHTML = read(i);
+  };
+  svg.addEventListener('pointermove', scrub); svg.addEventListener('pointerdown', scrub);
+  svg.addEventListener('pointerleave', rest); svg.addEventListener('pointercancel', rest);
+  rest();
 }
 $('#stDrill').onchange = e => { setPref('statDrill', e.target.value); setPref('statCfg', null); renderStats(); };
 $('#stCfg').onchange = e => { setPref('statCfg', e.target.value); renderStats(); };
@@ -845,10 +1062,22 @@ $('#stCfg').onchange = e => { setPref('statCfg', e.target.value); renderStats();
 const KIND = { IndexedDB: '浏览器数据库（IndexedDB）', localStorage: '浏览器本地存储', memory: '仅内存，关闭后丢失' };
 async function renderSettings() {
   applyTheme(); paintKeys();
+  $('#selCount').value = +prefs.countdown > 0 ? '3' : '0';
   $('#storeKind').textContent = KIND[store.kind];
   $('#storeCount').textContent = (await paintToday()).total + ' 条';
 }
 $$('#themes button').forEach(b => { b.onclick = () => { setPref('theme', b.dataset.v); applyTheme(); }; });
+$('#selCount').onchange = e => setPref('countdown', +e.target.value);
+
+// ---------- New version ----------
+// The service worker answers from its cache and refreshes it in the background. When the refreshed page differs it
+// tells us, and we offer a reload. Never interrupts a run: the notice waits until the run ends.
+let updateReady = false;
+function showUpdate() { if (updateReady && !run) $('#toast').classList.add('on'); }
+addEventListener('ft-update', () => { updateReady = true; showUpdate(); });
+if (window.ftUpdate) { updateReady = true; }
+$('#toastGo').onclick = () => location.reload();
+$('#toastLater').onclick = () => { updateReady = false; $('#toast').classList.remove('on'); };
 
 const NUMS = ['errors', 'misses', 'falseAlarms', 'hits', 'fouls', 'dprime'];
 function clean(r) { // accept only known fields with the right types
@@ -899,15 +1128,19 @@ $('#btnClear').onclick = async e => {
 };
 
 // ---------- Boot ----------
-window.FT = { S, store, start, stop, go, importRows, exportText, genSeq, get run() { return run; } }; // for the test harness
+window.FT = { S, store, start, stop, go, setPref, importRows, exportText, genSeq, get run() { return run; } }; // for the test harness
 applyTheme(); paintKeys(); paintToday();
 go(prefs.last in DR ? prefs.last : IDS[0]);
+showUpdate();
 
 })();
 </script>
 <script>
 // Offline install. Service workers need http(s); opened from disk the app works as before without one.
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'update') { window.ftUpdate = true; dispatchEvent(new Event('ft-update')); } });
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>

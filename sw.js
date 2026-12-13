@@ -1,5 +1,5 @@
-// Offline shell. Stale-while-revalidate: answer from cache at once, refresh the cache in the background,
-// so a new deploy shows up on the next launch without a manual version bump.
+// Offline shell. Stale-while-revalidate: answer from cache at once, refresh the cache in the background.
+// When the refreshed page differs from the cached one, tell the open pages so they can offer a reload.
 const CACHE = 'reflex-lab-v1';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
@@ -11,9 +11,16 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(async cache => {
     // index.html and the bare directory are the same document; one cache entry serves both.
-    const key = url.pathname.endsWith('/index.html') ? './' : e.request;
-    const hit = await cache.match(key, { ignoreSearch: true });
-    const fresh = fetch(e.request).then(r => { if (r.ok) cache.put(key, r.clone()); return r; });
+    const isDoc = e.request.mode === 'navigate' || url.pathname.endsWith('/index.html'), key = isDoc ? './' : e.request;
+    const hit = await cache.match(key, { ignoreSearch: true }), old = hit && isDoc ? hit.clone() : null;
+    // 'no-cache' makes the browser revalidate the page with the server instead of trusting its own HTTP cache.
+    const fresh = fetch(isDoc ? url.href : e.request, isDoc ? { cache: 'no-cache' } : undefined).then(async r => {
+      if (!r.ok) return r;
+      const changed = old && (await old.text()) !== (await r.clone().text());
+      await cache.put(key, r.clone());
+      if (changed) (await self.clients.matchAll()).forEach(c => c.postMessage('update'));
+      return r;
+    });
     if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
     return fresh;
   }));

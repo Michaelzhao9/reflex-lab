@@ -50,7 +50,7 @@ No real performance data yet. Do not fabricate sample records, norms, or percent
 ## Product Principles
 
 1. Honest numbers. Show uncertainty and sample size; never claim an improvement the data does not support.
-2. Zero friction to start, stop, and restart.
+2. Zero friction to start, stop, and restart. The 3-second countdown before a run is the one deliberate pause (user-requested); it can be turned off.
 3. The stimulus is the interface during a drill. Everything else recedes.
 4. The user's data is theirs: local, exportable, never sent anywhere.
 

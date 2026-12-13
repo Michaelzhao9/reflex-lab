@@ -2,6 +2,7 @@
 import { open } from './cdp.mjs';
 const p = await open('file://' + new URL('../index.html', import.meta.url).pathname);
 await p.sleep(800);
+await p.ev(`FT.setPref('countdown', 0)`);
 const out = await p.ev(`(async () => {
   const nav = performance.getEntriesByType('navigation')[0], o = { domContentLoaded: +nav.domContentLoadedEventEnd.toFixed(1), load: +nav.loadEventEnd.toFixed(1), domNodes: document.querySelectorAll('*').length };
   // 5000 synthetic sessions (test profile only)

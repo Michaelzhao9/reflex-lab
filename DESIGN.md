@@ -35,3 +35,11 @@ Apple system-app restraint (user-pinned: "苹果质感"). Calm neutral surfaces,
 - **Records:** the trend chart has a readout that follows the pointer or finger. A 26-week training calendar sits above the per-day table.
 - **Themes:** the two aim-trainer-inspired schemes are now labelled by colour (青蓝, 橙炭). Their stored ids are unchanged.
 - **New version:** when the service worker has fetched a changed page, a notice offers a reload. It never appears during a run.
+
+## Additions (2026-12-13, interaction pass)
+
+- **Press:** the pressed look starts on pointerdown, set by script, and stays at least 90 ms so a quick tap is always seen. Going down takes 70 ms; the release uses `--spring` (a soft overshoot), the only place that curve is allowed. A spot of light sits where the finger or cursor touches a glass button.
+- **Tabs and sidebar switch on pointerdown.** Nothing there scrolls, so there is no reason to wait for the finger to lift. The drill picker scrolls sideways and still switches on click.
+- **Records:** the view appears first; the statistics are computed on the next frame.
+- **Swipe:** on touch, a sideways drag on a drill view follows the finger 1:1 and moves to the previous or next drill on distance or speed. The first and last drill resist. Off during a run, on buttons and selects, and within 24 px of the screen edges.
+- **Scroll:** the page never rubber-bands or pulls to refresh (`overscroll-behavior: none`); it moves only when there is more to see. During a run the stage ignores panning and zooming.

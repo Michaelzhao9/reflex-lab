@@ -21,6 +21,27 @@ const cd = await p.ev(`(async () => {
   FT.setPref('countdown', 0); // the rest of this file drives drills directly
   return o; })()`);
 console.log(JSON.stringify(cd));
+
+// Touch: a sideways swipe moves between drills, resists at the ends, and does nothing during a run. Tabs switch on the way down.
+const sw = await p.ev(`(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms)), ids = [...document.querySelectorAll('.drill')].map(v => v.id.slice(2));
+  const swipe = async dx => {
+    const el = document.querySelector('#v-' + FT.view + ' h1'), ev = (t, x) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: x, clientY: 300 }));
+    ev('pointerdown', 200); for (let i = 1; i <= 8; i++) { ev('pointermove', 200 + dx * i / 8); await sleep(16); } ev('pointerup', 200 + dx); await sleep(700);
+  };
+  const o = {}; FT.go(ids[0]);
+  await swipe(-260); o.next = FT.view === ids[1];
+  await swipe(260); o.back = FT.view === ids[0];
+  await swipe(260); o.wall = FT.view === ids[0] && !document.querySelector('#v-' + ids[0]).style.transform;
+  await swipe(-30); o.short = FT.view === ids[0];
+  FT.start(ids[0]); await swipe(-260); o.heldInRun = FT.view === ids[0] && FT.run !== null; FT.stop();
+  const tab = document.querySelector('.tabbar [data-go=settings]');
+  tab.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })); o.tabDown = FT.view === 'settings' && tab.classList.contains('dn');
+  tab.click(); o.tabStill = FT.view === 'settings';
+  o.lock = getComputedStyle(document.documentElement).overscrollBehaviorY;
+  FT.go(ids[0]); return o; })()`);
+console.log(JSON.stringify(sw));
+assert.deepEqual(sw, { next: true, back: true, wall: true, short: true, heldInRun: true, tabDown: true, tabStill: true, lock: 'none' });
 assert.equal(cd.id, 'reaction'); assert.equal(cd.hidden, false); assert.match(cd.text, /^0\.[1-5]$/); assert.equal(cd.msg, ''); assert.equal(cd.msgAfterTap, ''); assert.equal(cd.spaceHeld, true);
 assert.equal(cd.hiddenAfter, true); assert.equal(cd.msgAfter, '等待变绿'); assert.equal(cd.stopped, true);
 assert.equal(cd.placeholders, 25); assert.equal(cd.cells, 25);

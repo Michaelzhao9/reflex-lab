@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Reflex Lab">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>try { var t = JSON.parse(localStorage.getItem('ft-prefs')).theme; if (/^(gold|mono|aimlab|kovaak)$/.test(t)) document.querySelector('link[rel=apple-touch-icon]').href = 'icons/touch-' + t + '.png'; } catch (e) {}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071e3'/%3E%3Ccircle cx='16' cy='16' r='7.6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-dasharray='38.2 9.6' transform='rotate(-62 16 16)'/%3E%3Ccircle cx='16' cy='16' r='2.7' fill='%23fff'/%3E%3C/svg%3E">
 <script>try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('ft-prefs')).theme || 'auto'; } catch (e) {}</script>
 <style>
@@ -487,20 +488,11 @@ const applyTheme = () => {
   $$('#themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === prefs.theme));
   paintIcon();
 };
-// The home-screen icon in the theme's colours. iOS reads this link at the moment of "Add to Home Screen";
-// an icon that is already on the home screen keeps its colours until the app is added again.
+// The home-screen icon in the theme's colours: one file per colour theme (icons/touch-*.png), blue for the rest.
+// iOS reads this link when the user picks "Add to Home Screen"; an icon already on the home screen never changes.
 // ponytail: iOS only. Android takes its icon from the manifest file; a per-theme manifest is the upgrade path.
-function paintIcon() {
-  try {
-    const cs = getComputedStyle(document.documentElement), c = document.createElement('canvas'), x = c.getContext('2d');
-    c.width = c.height = 180; x.scale(180 / 32, 180 / 32);
-    x.fillStyle = cs.getPropertyValue('--accent-fill').trim(); x.fillRect(0, 0, 32, 32);
-    x.strokeStyle = x.fillStyle = cs.getPropertyValue('--on-accent').trim(); x.lineWidth = 2.6; x.lineCap = 'round';
-    x.beginPath(); x.arc(16, 16, 7.6, -62 * Math.PI / 180, (-62 + 288) * Math.PI / 180); x.stroke(); // same open ring as logo.svg
-    x.beginPath(); x.arc(16, 16, 2.7, 0, 7); x.fill();
-    $('link[rel=apple-touch-icon]').href = c.toDataURL();
-  } catch {}
-}
+function paintIcon() { $('link[rel=apple-touch-icon]').href = 'icons/' + (TINTED.includes(prefs.theme) ? 'touch-' + prefs.theme : 'apple-touch-icon') + '.png'; }
+const TINTED = ['gold', 'mono', 'aimlab', 'kovaak'];
 
 // ---------- Record store: IndexedDB, else localStorage, else memory ----------
 // Row: { id, t: epoch ms, drill, cfg, score, acc, trials?: [ms], ...counts }

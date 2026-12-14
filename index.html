@@ -159,6 +159,27 @@
 
   /* ---- Drill ---- */
   .progress { height:3px; border-radius:2px; background:var(--fill); overflow:hidden; margin-bottom:10px; }
+  /* Today's plan and the records overview */
+  .plan { margin-top:18px; }
+  .task { width:100%; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+  .task .who { display:grid; gap:1px; min-width:0; } .task .who small, .task .goal small { font-size:12px; color:var(--text2); }
+  .task .goal { display:grid; justify-items:end; gap:1px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .task .mark { flex:none; width:22px; height:22px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--text2); opacity:.5; }
+  .task.ok .mark { opacity:1; box-shadow:none; background:var(--accent-fill) center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 7.300 2.700 2.700L11 4.300'/%3E%3C/svg%3E"); }
+  .task .who { flex:1; }
+  .planbar { display:flex; align-items:center; gap:14px; margin-top:20px; }
+  .planbar b { font-size:28px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .planbar span { color:var(--text2); flex:1; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; margin-top:14px; }
+  .card { display:grid; gap:6px; padding:14px 16px; border:0; border-radius:16px; background:var(--surface); font:inherit; color:inherit; text-align:left; cursor:pointer;
+          box-shadow:inset 0 1px 0 var(--top), 0 1px 2px -1px var(--shade), 0 18px 40px -32px var(--shade); transition:transform .3s var(--spring); }
+  .card.dn { transform:scale(.98); transition-duration:.07s; }
+  .card[aria-pressed=true] { box-shadow:inset 0 0 0 1.5px var(--accent-fill), 0 18px 40px -32px var(--shade); }
+  .card .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .card .top small { font-size:12px; color:var(--text2); }
+  .card .val { font-size:26px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .card .val small { font-size:12px; font-weight:400; color:var(--text2); margin-left:4px; }
+  .card svg { width:100%; height:34px; } .card polyline { fill:none; stroke:var(--accent-fill); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+  .card .foot { display:flex; justify-content:space-between; font-size:12px; color:var(--text2); }
+  .up { color:var(--ok); } .down { color:var(--bad); }
+  #stDetail { margin-top:34px; }
   .progress i { display:block; height:100%; width:100%; background:var(--accent-fill); border-radius:2px; transform:scaleX(0); transform-origin:left; transition:transform .25s var(--ease); }
   .stage { position:relative; display:grid; place-items:center; min-height:300px; padding:14px;
            user-select:none; -webkit-user-select:none; } /* no background transition: stimulus colour must change in one frame */
@@ -324,11 +345,11 @@
     .picker button[aria-current=page] { background:linear-gradient(rgba(255,255,255,.26), rgba(255,255,255,0) 60%), var(--accent-fill); color:var(--on-accent); font-weight:500;
                      box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 1px rgba(0,0,0,.14), 0 8px 16px -10px var(--accent-fill); }
     /* Floating glass tab bar. The selection lens slides between tabs; the whole bar leaves while a drill runs. */
-    .tabbar { display:grid; grid-template-columns:repeat(3,1fr); position:fixed; left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:5; padding:5px; border-radius:30px;
+    .tabbar { display:grid; grid-template-columns:repeat(4,1fr); position:fixed; left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:5; padding:5px; border-radius:30px;
               background:var(--sheen), var(--glass); -webkit-backdrop-filter:saturate(180%) blur(28px); backdrop-filter:saturate(180%) blur(28px);
               box-shadow:inset 0 .5px 0 var(--hi), inset 0 0 0 .5px var(--ring), 0 0 0 .5px var(--edge), 0 2px 6px -2px var(--shade), 0 22px 44px -18px var(--shade);
               transition:transform .4s var(--ease), opacity .25s; }
-    .tabbar::before { content:""; position:absolute; top:5px; bottom:5px; left:5px; width:calc((100% - 10px) / 3); border-radius:25px; background:var(--fill);
+    .tabbar::before { content:""; position:absolute; top:5px; bottom:5px; left:5px; width:calc((100% - 10px) / 4); border-radius:25px; background:var(--fill);
               box-shadow:inset 0 1px 0 var(--hi), inset 0 -1px 1px var(--lo); transform:translateX(calc(var(--tab, 0) * 100%)); transition:transform .32s var(--ease); }
     .tabbar button { position:relative; display:grid; justify-items:center; gap:1px; padding:6px 0 5px; border:0; background:none; font-size:11px; color:var(--text2); cursor:pointer; }
     .tabbar button[aria-current=page] { color:var(--accent); }
@@ -367,6 +388,7 @@
   <aside class="side">
     <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent-fill)"/><circle cx="16" cy="16" r="7.6" fill="none" stroke="var(--on-accent)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="38.2 9.6" transform="rotate(-62 16 16)"/><circle cx="16" cy="16" r="2.7" fill="var(--on-accent)"/></svg>Reflex Lab</div>
     <i class="ind" id="ind"></i>
+    <button class="nav" data-go="today" style="margin-top:8px"><svg class="ic" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="m7.200 10.200 2 2 3.600-4.200"/></svg>今日训练</button>
     <div id="sideDrills"></div>
     <div class="cap">数据</div>
     <button class="nav" data-go="stats"><svg class="ic" viewBox="0 0 20 20"><path d="M4 16.5V10M10 16.5V4M16 16.5v-9"/></svg>记录与统计</button>
@@ -380,8 +402,15 @@
     <div class="picker" id="picker"></div>
     <div id="drillViews"></div>
 
+    <section class="view" id="v-today">
+      <h1>今日训练</h1>
+      <p class="lede">每天 5 项，每类一项，约 6 分钟。项目、难度和目标按你的记录算出来。</p>
+      <div id="tdBody"></div>
+    </section>
     <section class="view" id="v-stats">
       <h1>记录与统计</h1>
+      <div id="stOver"></div>
+      <h2 id="stDetail">单项详情</h2>
       <div class="controls">
         <label class="field">训练<select id="stDrill"></select></label>
         <label class="field" id="stCfgWrap">设置<select id="stCfg"></select></label>
@@ -421,6 +450,7 @@
 <div class="toast" id="toast" role="status"><span>有新版本</span><button class="btn later" id="toastLater">稍后</button><button class="btn primary" id="toastGo">刷新</button></div>
 
 <nav data-refract class="tabbar">
+  <button data-go="today"><svg class="ic" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="m7.2 10.2 2 2 3.600-4.200"/></svg>今日</button>
   <button data-go="drill"><svg class="ic" viewBox="0 0 20 20"><path d="M11 2.8 4.8 11.2h4.8L9 17.2l6.2-8.4h-4.8z"/></svg>训练</button>
   <button data-go="stats"><svg class="ic" viewBox="0 0 20 20"><path d="M4 16.5V10M10 16.5V4M16 16.5v-9"/></svg>记录</button>
   <button data-go="settings"><svg class="ic" viewBox="0 0 20 20"><path d="M3.5 6h7.6M14.9 6h1.6M3.5 14h1.1M8.4 14h8.1"/><circle cx="13" cy="6" r="1.9"/><circle cx="6.5" cy="14" r="1.9"/></svg>设置</button>
@@ -968,6 +998,14 @@ async function finish(score, acc, detail, extra = {}) {
     ${saved ? '' : '<p class="note" style="margin-top:8px">保存失败，这次成绩没有记录。</p>'}
   </div>`;
   countUp($('.status .n', v), score, d.dp || 0);
+  // Part of today's plan? Then the next open task is one tap away.
+  const tasks = plan(await rowsAll().catch(() => [])), nextTask = tasks.find(t => t.got === null);
+  if (run || !$('.result', v) || !tasks.some(t => t.id === id)) return;
+  const left = tasks.filter(t => t.got === null).length, bar = document.createElement('div');
+  bar.className = 'planbar';
+  bar.innerHTML = nextTask ? `<span>今日训练还剩 ${left} 项</span><button class="btn primary">下一项：${DR[nextTask.id].name}</button>` : '<span>今日训练完成</span><button class="btn">看小结</button>';
+  $('button', bar).onclick = () => nextTask ? openTask(nextTask, true) : go('today');
+  $('.result', v).append(bar);
 }
 // The result number runs up to its value. Script-driven, so it checks the reduced-motion setting itself.
 function countUp(el, to, dp) {
@@ -1006,6 +1044,62 @@ async function paintIdle(id) {
     <p class="how" style="margin-bottom:6px">单位：${d.unit}，${d.higher ? '越高越好' : '越低越好'}${y.length >= 3 ? '。虚线是最佳' : ''}</p>${how}`;
 }
 
+// ---------- Today's plan ----------
+// Built only from records made before today, so the plan stays the same all day. One drill per group.
+// Within a group the drill with the highest need wins:  need = 0.5 * staleness + 0.35 * weakness + 0.15 * novelty
+//   staleness: days since the drill was last done, capped at 7, as a share of 7
+//   weakness:  the last 5 runs against the 5 before them. 1 = clearly worse (over half a standard deviation), 0.5 = flat, 0 = better
+//   novelty:   1 when the drill has fewer than 3 runs
+// Level: N-back goes up after 3 runs at 90% or more and down after 3 under 65%. Schulte goes up a size when the last 3 runs
+// are all within 10% of the best and there are at least 8 runs at that size (a plateau).
+// Goal: a little better than usual, the 40th percentile toward "better" of the last 10 runs.
+const dayStart = () => new Date().setHours(0, 0, 0, 0);
+function plan(rows, t0 = dayStart()) {
+  const past = rows.filter(r => r.t < t0), today = rows.filter(r => r.t >= t0), day = dayOf(t0), rand = S.rng(day);
+  const info = id => {
+    const d = DR[id], set = {}, mine = past.filter(r => r.drill === id);
+    let cfg = cfgNow(id), at = mine.filter(r => r.cfg === cfg), why = '';
+    const last3 = at.slice(-3), lvl = k => +opt(id, k);
+    if (id === 'nback' && last3.length === 3) {
+      if (lvl('n') < 3 && last3.every(r => r.acc >= 0.9)) { set.n = lvl('n') + 1; why = `近 3 次正确率都在 90% 以上，升到 ${set.n}-back`; }
+      else if (lvl('n') > 1 && last3.every(r => r.acc < 0.65)) { set.n = lvl('n') - 1; why = `近 3 次正确率不到 65%，先降到 ${set.n}-back`; }
+    }
+    if (id === 'schulte' && at.length >= 8 && lvl('size') < 7) {
+      const best = Math.min(...at.map(r => r.score));
+      if (last3.every(r => r.score <= best * 1.1)) { set.size = lvl('size') + 1; why = `${lvl('size')}×${lvl('size')} 已经稳定在最佳附近，升到 ${set.size}×${set.size}`; }
+    }
+    if (why) { cfg = d.cfg({ ...Object.fromEntries(d.opts.map(o => [o.k, opt(id, o.k)])), ...set }); at = mine.filter(r => r.cfg === cfg); }
+    const ys = at.map(r => r.score), stale = mine.length ? Math.min(7, day - dayOf(mine[mine.length - 1].t)) : 7;
+    let weak = 0.5;
+    if (ys.length >= 10) {
+      const a = ys.slice(-10, -5), b = ys.slice(-5), sd = S.sd(ys.slice(-10)) || 1, gain = (S.mean(b) - S.mean(a)) / sd * (d.higher ? 1 : -1);
+      weak = gain < -0.5 ? 1 : gain > 0.5 ? 0 : 0.5;
+    }
+    const need = 0.5 * stale / 7 + 0.35 * weak + 0.15 * (mine.length < 3) + rand() * 0.01; // the last term only breaks ties
+    if (!why) why = !mine.length ? '还没练过' : stale >= 3 ? `${stale} 天没练` : weak === 1 ? '最近在退步，多练一次' : weak === 0 ? '在进步，保持' : '保持手感';
+    const goal = ys.length >= 5 ? S.quantile(ys.slice(-10), d.higher ? 0.6 : 0.4) : null;
+    const done = today.filter(r => r.drill === id && r.cfg === cfg), got = done.length ? (d.higher ? Math.max : Math.min)(...done.map(r => r.score)) : null;
+    return { id, cfg, set, why, need, goal, got, hit: got !== null && (goal === null || (d.higher ? got >= goal : got <= goal)) };
+  };
+  return CATS.map(([c]) => inCat(c).map(info).sort((a, b) => b.need - a.need)[0]);
+}
+const applyTask = t => { Object.entries(t.set).forEach(([k, v]) => { setPref(t.id + '.' + k, v); const s = $(`#v-${t.id} select[data-opt="${k}"]`); if (s) s.value = v; }); };
+const openTask = (t, begin) => { applyTask(t); go(t.id); if (begin) start(t.id); };
+let todayPlan = [];
+async function renderToday() {
+  const rows = await rowsAll().catch(() => []);
+  todayPlan = plan(rows);
+  const done = todayPlan.filter(t => t.got !== null).length, next = todayPlan.find(t => t.got === null), hits = todayPlan.filter(t => t.got !== null && t.hit && t.goal !== null).length;
+  $('#tdBody').innerHTML = `<div class="planbar"><b>${done} / ${todayPlan.length}</b><span>${next ? (done ? '继续下一项' : '今天还没开始') : `今天完成了${hits ? `，${hits} 项达到目标` : ''}`}</span>
+      ${next ? `<button class="btn primary" id="tdGo">${done ? '继续' : '开始'}</button>` : ''}</div>
+    <div class="list plan">${todayPlan.map((t, i) => { const d = DR[t.id]; return `<button class="row task${t.got !== null ? ' ok' : ''}" data-task="${i}">
+      <i class="mark"></i><span class="who"><b>${d.name}${t.cfg ? ' · ' + esc(t.cfg) : ''}</b><small>${CATS.find(c => c[0] === d.cat)[1]} · ${esc(t.why)}</small></span>
+      <span class="goal">${t.got !== null ? `<b class="${t.goal !== null ? (t.hit ? 'up' : '') : ''}">${fmt(t.id, t.got)} ${d.unit}</b>` : ''}<small>${t.goal !== null ? `目标 ${d.higher ? '≥' : '≤'} ${fmt(t.id, t.goal)} ${d.unit}` : '先建立基线'}</small></span></button>`; }).join('')}</div>
+    <p class="note" style="margin-top:14px">目标是你近 10 次成绩里略好于平常的水平。项目按多久没练和最近是否退步来选，每天零点重排。</p>`;
+  if (next) $('#tdGo').onclick = () => openTask(next, true);
+  $$('#tdBody [data-task]').forEach(b => { b.onclick = () => openTask(todayPlan[+b.dataset.task], false); });
+}
+
 // ---------- Navigation ----------
 function go(id) {
   if (id === 'drill') id = prefs.last in DR ? prefs.last : IDS[0];
@@ -1017,7 +1111,8 @@ function go(id) {
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + id));
   $$('[data-go]').forEach(b => { const g = b.dataset.go; if (g === id || (g === 'drill' && isDrill)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   placeInd();
-  $('.tabbar').style.setProperty('--tab', isDrill ? 0 : id === 'stats' ? 1 : 2);
+  $('.tabbar').style.setProperty('--tab', id === 'today' ? 0 : isDrill ? 1 : id === 'stats' ? 2 : 3);
+  if (id === 'today') renderToday();
   if (isDrill) paintIdle(id);
   $('#picker').style.display = isDrill ? '' : 'none';
   const pill = $('#picker [aria-current]'); if (pill && pill.offsetParent) pill.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -1051,7 +1146,7 @@ document.addEventListener('click', e => {
 // The pressed look starts on pointerdown and stays at least 90 ms, so even the quickest tap is seen. A spot of light sits
 // where the finger or cursor is. Leaving the control while holding cancels the look, like a native button.
 let held = null, heldAt = 0;
-const PRESSABLE = '.btn, .nav, .picker button, .tabbar button';
+const PRESSABLE = '.btn, .nav, .picker button, .tabbar button, .card';
 const spot = (b, e) => { const r = b.getBoundingClientRect(); b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); };
 const letGo = () => { const b = held; if (!b) return; held = null; setTimeout(() => b.classList.remove('dn'), Math.max(0, 90 - (now() - heldAt))); };
 document.addEventListener('pointerdown', e => {
@@ -1163,7 +1258,8 @@ async function paintToday() {
   let d = days.has(today) ? today : today - 1, streak = 0;
   while (days.has(d)) { streak++; d--; }
   const n = rows.filter(r => dayOf(r.t) === today).length;
-  $('#today').innerHTML = `<b>今日 ${n} 次</b>连续 ${streak} 天`;
+  const pl = plan(rows);
+  $('#today').innerHTML = `<b>今日 ${n} 次</b>每日训练 ${pl.filter(t => t.got !== null).length} / ${pl.length} · 连续 ${streak} 天`;
   return { n, streak, total: rows.length };
 }
 
@@ -1201,9 +1297,28 @@ async function renderStats() {
   const turn = ++statsTurn, all = await rowsAll().catch(() => []);
   if (turn !== statsTurn) return; // a newer render started while this one was reading
   const sd = $('#stDrill'), sc = $('#stCfg');
+  { // Overview. One card per drill, at the setting used most recently. Change = last 5 runs against the 5 before them.
+    const wk = Date.now() - 7 * 864e5, week = all.filter(r => r.t >= wk);
+    const cards = IDS.map(id => {
+      const d = DR[id], mine = all.filter(r => r.drill === id);
+      if (!mine.length) return `<button class="card" data-card="${id}"><span class="top"><b>${d.name}</b><small>${CATS.find(c => c[0] === d.cat)[1]}</small></span><span class="val" style="color:var(--text2)">-</span><span class="foot"><span>还没有记录</span></span></button>`;
+      const cfg = mine[mine.length - 1].cfg, y = mine.filter(r => r.cfg === cfg).map(r => r.score), y20 = y.slice(-20), best = d.higher ? Math.max(...y) : Math.min(...y);
+      let chg = '';
+      if (y.length >= 10) { const a = S.mean(y.slice(-10, -5)), b = S.mean(y.slice(-5)), pc = a ? (b - a) / Math.abs(a) * 100 : 0, good = d.higher ? pc > 0 : pc < 0;
+        chg = Math.abs(pc) < 1 ? '持平' : `<span class="${good ? 'up' : 'down'}">${good ? '进步' : '退步'} ${Math.abs(pc).toFixed(0)}%</span>`; }
+      const W = 200, H = 34, lo = Math.min(...y20), hi = Math.max(...y20), pts = y20.map((v, i) => `${(3 + i / Math.max(1, y20.length - 1) * (W - 6)).toFixed(1)},${(hi === lo ? H / 2 : 4 + (hi - v) / (hi - lo) * (H - 8)).toFixed(1)}`).join(' ');
+      return `<button class="card" data-card="${id}"><span class="top"><b>${d.name}</b><small>${CATS.find(c => c[0] === d.cat)[1]}${cfg ? ' · ' + esc(cfg) : ''}</small></span>
+        <span class="val">${fmt(id, S.mean(y.slice(-5)), d.dp ? 0 : 1)}<small>${d.unit} · 近 ${Math.min(5, y.length)} 次平均</small></span>
+        ${y20.length >= 3 ? `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>` : ''}
+        <span class="foot"><span>最佳 ${fmt(id, best)} · ${y.length} 次</span><span>${chg}</span></span></button>`;
+    }).join('');
+    $('#stOver').innerHTML = `<dl class="facts" style="margin-top:18px"><div><dt>近 7 天</dt><dd>${week.length} 次</dd></div><div><dt>近 7 天训练日</dt><dd>${new Set(week.map(r => dayOf(r.t))).size} 天</dd></div><div><dt>累计</dt><dd>${all.length} 次</dd></div></dl><div class="cards">${cards}</div>`;
+    $$('#stOver [data-card]').forEach(b => { b.onclick = () => { setPref('statDrill', b.dataset.card); setPref('statCfg', null); renderStats().then(() => $('#stDetail').scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' })); }; });
+  }
   if (!sd.options.length) sd.innerHTML = CATS.map(([c, n]) => `<optgroup label="${n}">${inCat(c).map(id => `<option value="${id}">${DR[id].name}</option>`).join('')}</optgroup>`).join('');
   const id = IDS.includes(prefs.statDrill) ? prefs.statDrill : prefs.last in DR ? prefs.last : IDS[0];
   sd.value = id;
+  $$('#stOver [data-card]').forEach(b => b.setAttribute('aria-pressed', b.dataset.card === id));
   const d = DR[id], u = d.unit, mine = all.filter(r => r.drill === id), cfgs = [...new Set(mine.map(r => r.cfg))];
   const cfg = cfgs.includes(prefs.statCfg) ? prefs.statCfg : mine.length ? mine[mine.length - 1].cfg : '';
   sc.innerHTML = ''; cfgs.forEach(c => sc.add(new Option(c || '默认', c, false, c === cfg)));
@@ -1380,9 +1495,9 @@ $('#btnClear').onclick = async e => {
 };
 
 // ---------- Boot ----------
-window.FT = { S, store, start, stop, go, setPref, importRows, exportText, genSeq, get run() { return run; }, get view() { return view; } }; // for the test harness
+window.FT = { S, store, start, stop, go, setPref, importRows, exportText, genSeq, get run() { return run; }, get view() { return view; }, plan }; // for the test harness
 applyTheme(); paintKeys(); paintToday();
-go(prefs.last in DR ? prefs.last : IDS[0]);
+go('today');
 showUpdate();
 
 })();

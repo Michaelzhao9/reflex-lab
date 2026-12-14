@@ -54,3 +54,10 @@ Follows the `apple-liquid-glass` skill (xenitV1/liquid-glass-skill, MIT).
 - **Refraction.** In Chromium engines (desktop Chrome and Edge, Android) the rim of the tab bar, the picker chips and the start and stop buttons bends what is behind it, through the skill's `refraction.js` (inlined at the end of `index.html`). Safari, all iPhone browsers and Firefox cannot run it and show the same glass without the bend. Off under reduced transparency.
 - **Light behind the glass** is lowered to a quiet level; the fields are there so the blur has something to pick up.
 - **Fallbacks:** reduced transparency, and browsers with no `backdrop-filter`, get opaque fills.
+
+## Additions (2026-12-14)
+
+- **Today** is the landing view and the first tab: five tasks, one per group, each with the reason it was picked and a goal. The plan is computed from records made before today (see the comment above `plan()` in `index.html`), so it does not change during the day.
+- **Result page** offers the next open task of the day.
+- **Records overview:** one card per drill on a single page, above the per-drill detail. A card selects the drill below.
+- **Groups:** attention, inhibition, flexibility, memory, speed. Sidebar, phone picker and selectors follow them.

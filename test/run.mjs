@@ -44,6 +44,17 @@ const sw = await p.ev(`(async () => {
   tab.click(); o.tabStill = FT.view === 'settings';
   o.lock = getComputedStyle(document.documentElement).overscrollBehaviorY;
   FT.go(ids[0]); return o; })()`);
+// Daily plan: one drill per group, stable within a day, prefers what was not practised, moves N-back up after three strong runs.
+const pl = await p.ev(`(() => { const D = 864e5, t0 = new Date().setHours(0, 0, 0, 0), rows = [];
+  for (let i = 0; i < 6; i++) rows.push({ t: t0 - D + i * 1000, drill: 'stroop', cfg: '', score: 600, acc: 1 }, { t: t0 - D + i * 1000, drill: 'schulte', cfg: '5×5 · 经典', score: 30 + i, acc: 1 });
+  for (let i = 0; i < 3; i++) rows.push({ t: t0 - D + 9000 + i, drill: 'nback', cfg: '2-back', score: 95, acc: 0.95 });
+  rows.sort((a, b) => a.t - b.t);
+  const a = FT.plan(rows, t0), b = FT.plan(rows, t0), byId = Object.fromEntries(a.map(t => [t.id, t]));
+  const after = FT.plan([...rows, { t: t0 + 5, drill: a[0].id, cfg: a[0].cfg, score: 1, acc: 1 }], t0);
+  return { n: a.length, same: JSON.stringify(a) === JSON.stringify(b), attention: a[0].id, inhibit: a[1].id, nback: byId.nback.cfg, set: byId.nback.set, open: a.every(t => t.got === null), done: after[0].got, others: after.slice(1).every(t => t.got === null) }; })()`);
+assert.deepEqual(pl, { n: 5, same: true, attention: 'sart', inhibit: pl.inhibit, nback: '3-back', set: { n: 3 }, open: true, done: 1, others: true });
+assert.notEqual(pl.inhibit, 'stroop', 'a drill never done beats one done yesterday');
+
 // Install offer: shown when the browser says the app can be installed, "稍后" is remembered.
 const inst = await p.ev(`(() => { const t = document.querySelector('#toast'), fire = () => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.prompted = true; }; dispatchEvent(e); };
   localStorage.removeItem('ft-noinstall'); fire(); const o = { shown: t.classList.contains('on') && t.textContent.includes('安装') };

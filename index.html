@@ -730,8 +730,9 @@ const dayLabel = d => new Date(d * 864e5).toISOString().slice(0, 10);
 // Haptics fire in the same tick as the visual feedback. Android only; iOS Safari has no vibration API.
 // Haptics. Android: the Vibration API. iOS has none, but toggling a native switch control gives one system tick (iOS 17.4+),
 // so a hidden switch is clicked instead. Elsewhere this does nothing.
-const tick = document.body.appendChild(Object.assign(document.createElement('label'), { hidden: true, innerHTML: '<input type="checkbox" switch>' }));
-const buzz = ms => { try { navigator.vibrate ? navigator.vibrate(ms) : tick.click(); } catch {} };
+// The switch is made fresh for each tick and lives in <head>, the form known to work on iOS.
+const tick = () => { const l = document.createElement('label'); l.ariaHidden = 'true'; l.style.display = 'none'; l.innerHTML = '<input type="checkbox" switch>'; document.head.appendChild(l); l.click(); l.remove(); };
+const buzz = ms => { try { navigator.vibrate ? navigator.vibrate(ms) : tick(); } catch {} };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const flash = (el, cls) => { buzz(cls === 'bad' ? 28 : 8); el.classList.add(cls); setTimeout(() => el.classList.remove(cls), cls === 'bad' ? 330 : 180); };
 const kv = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
@@ -945,14 +946,14 @@ document.addEventListener('pointerdown', e => {
   letGo(); held = b; heldAt = now();
   if (b.matches('.btn')) spot(b, e);
   b.classList.add('dn');
-  if (e.pointerType === 'touch') buzz(6); // a light tick under every press
 }, true);
 document.addEventListener('pointermove', e => {
   if (held) { const r = held.getBoundingClientRect(); if (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12) return letGo(); }
   const b = e.target.closest && e.target.closest('.btn');
   if (b) spot(b, e);
 }, { passive: true });
-addEventListener('pointerup', letGo, true); addEventListener('pointercancel', letGo, true); addEventListener('blur', letGo);
+addEventListener('pointerup', e => { if (held && e.pointerType === 'touch') buzz(6); letGo(); }, true); // tick as the finger lifts: iOS allows it only then
+ addEventListener('pointercancel', letGo, true); addEventListener('blur', letGo);
 
 // ---------- Swipe between drills (touch) ----------
 // While the finger is down the view follows it 1:1; at the first and last drill it resists instead of stopping dead.

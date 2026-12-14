@@ -80,6 +80,19 @@ const played = await p.ev(`(async () => {
   FT.go('gonogo'); FT.start('gonogo');
   while (!result('gonogo')) { if ($('#v-gonogo .shape').classList.contains('go')) { await sleep(160); dn($('#v-gonogo .stage')); } await sleep(25); }
   out.gonogo = result('gonogo').innerText;
+  // Task switching: the bot reads the cue and the digit and always answers right
+  FT.go('taskswitch'); FT.start('taskswitch');
+  while (!result('taskswitch')) { const w = $('#v-taskswitch .word'), d = +w.textContent; if (d) dn($('#v-taskswitch [data-ans="' + ($('#v-taskswitch .cue').dataset.rule === '0' ? +(d % 2 === 0) : +(d > 5)) + '"]')); await sleep(25); }
+  out.taskswitch = result('taskswitch').innerText;
+  // Antisaccade: tap the half opposite the dot
+  FT.go('antisaccade'); FT.start('antisaccade');
+  while (!result('antisaccade')) { const st = $('#v-antisaccade .stage'), sd = st.dataset.side; if (sd) { await sleep(150); const b = st.getBoundingClientRect();
+    st.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: sd === 'l' ? b.right - 20 : b.left + 20, clientY: b.top + 50 })); } await sleep(25); }
+  out.antisaccade = result('antisaccade').innerText;
+  // SART: press every digit but 3
+  FT.go('sart'); FT.start('sart');
+  { let seen = ''; while (!result('sart')) { const t = $('#v-sart .letter').textContent; if (t && !seen) { if (t !== '3') dn($('#v-sart .stage')); } seen = t; await sleep(20); } }
+  out.sart = result('sart').innerText;
   // 2-back: respond to true targets only
   FT.go('nback'); FT.start('nback');
   const seen = []; let blank = true;
@@ -100,7 +113,7 @@ const played = await p.ev(`(async () => {
 console.log(JSON.stringify(played, null, 1));
 assert.equal(played.kind, 'IndexedDB');
 assert.equal(played.afterWrong, '找 1'); assert.equal(played.hidden, true);
-assert.equal(played.rows.length, 5);
+assert.equal(played.rows.length, 8);
 const row = d => played.rows.find(r => r.drill === d);
 assert.equal(row('schulte').cfg, '3×3 · 消失'); assert.equal(row('schulte').errors, 1);
 assert.equal(row('stroop').acc, 1); assert.equal(row('stroop').trials.length, 30);
@@ -126,11 +139,11 @@ await p.ev(`FT.go('schulte')`);
 await key('r', 'KeyR'); assert.equal(JSON.parse(await st())[0], null);
 await key('g', 'KeyG'); assert.equal(JSON.parse(await st())[0], 'schulte');
 await key('Escape');
-assert.equal(await p.ev(`FT.store.all().then(r => r.length)`), 5);
+assert.equal(await p.ev(`FT.store.all().then(r => r.length)`), 8);
 
 // Persistence across reload, then export -> clear -> import -> import again
 await p.send('Page.reload'); await p.sleep(900);
-assert.equal(await p.ev(`FT.store.all().then(r => r.length)`), 5);
+assert.equal(await p.ev(`FT.store.all().then(r => r.length)`), 8);
 assert.equal(await p.ev(`document.documentElement.dataset.theme`), 'gold');
 const trip = await p.ev(`(async () => { const text = await FT.exportText(); await FT.store.clear(); const empty = (await FT.store.all()).length;
   const a = await FT.importRows(JSON.parse(text)), b = await FT.importRows(JSON.parse(text));
@@ -138,11 +151,16 @@ const trip = await p.ev(`(async () => { const text = await FT.exportText(); awai
   const old = (await FT.store.all()).find(r => r.t === 3);
   return { empty, a, b, bad, old, n: (await FT.store.all()).length }; })()`);
 console.log(JSON.stringify(trip));
-assert.equal(trip.empty, 0); assert.deepEqual(trip.a, { added: 5, skipped: 0 }); assert.deepEqual(trip.b, { added: 0, skipped: 5 });
+assert.equal(trip.empty, 0); assert.deepEqual(trip.a, { added: 8, skipped: 0 }); assert.deepEqual(trip.b, { added: 0, skipped: 8 });
 assert.deepEqual(trip.bad, { added: 1, skipped: 3 }); assert.equal(trip.old.cfg, '5×5 · 经典'); assert.equal('evil' in trip.old, false);
 
 // Records view renders for every drill without throwing
-for (const d of ['schulte', 'stroop', 'gonogo', 'nback', 'reaction']) {
+assert.equal(row('taskswitch').acc, 1); assert.equal(row('taskswitch').trials.length, 40); assert.equal(typeof row('taskswitch').switchCost, 'number');
+assert.equal(row('antisaccade').acc, 1); assert.ok(row('antisaccade').trials.every(x => x >= 140 && x <= 230), 'antisaccade times should match the 150 ms bot');
+assert.equal(row('sart').acc, 1); assert.equal(row('sart').falseAlarms, 0); assert.equal(row('sart').trials.length, 53);
+// Every drill belongs to a group, and the lists are grouped
+assert.equal(await p.ev(`document.querySelectorAll('#sideDrills .nav').length + '/' + document.querySelectorAll('#sideDrills .cap').length + '/' + document.querySelectorAll('#picker button').length`), '8/5/8');
+for (const d of ['schulte', 'sart', 'stroop', 'gonogo', 'antisaccade', 'taskswitch', 'nback', 'reaction']) {
   const html = await p.ev(`(async () => { FT.go('stats'); const s = document.querySelector('#stDrill'); s.value = '${d}'; s.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 200)); return document.querySelector('#stBody').innerText; })()`);
   assert.match(html, /训练次数/);
 }

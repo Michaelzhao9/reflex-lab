@@ -81,7 +81,7 @@
   .brand { display:flex; align-items:center; gap:10px; font-weight:600; font-size:17px; letter-spacing:-.01em; padding:6px 10px 18px; }
   .logo { width:28px; height:28px; flex:none; border-radius:7px; box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px -8px var(--accent-fill); }
   .topbrand { display:none; }
-  .side .cap { font-size:12px; color:var(--text2); padding:14px 10px 4px; }
+  .side .cap { font-size:12px; color:var(--text2); padding:10px 10px 3px; }
   .nav { position:relative; z-index:1; display:flex; align-items:center; gap:10px; width:100%; padding:7px 10px; border:0; border-radius:10px; background:none; text-align:left; cursor:pointer;
          transition:background-color .2s, transform .3s var(--spring); }
   .nav.dn, .nav:active { transform:scale(.97); transition-duration:.2s, .07s; }
@@ -213,6 +213,19 @@
   .answers { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
   .answers .btn { height:52px; padding:0 8px; }
   .answers i { width:12px; height:12px; border-radius:50%; flex:none; }
+  .answers.two { grid-template-columns:repeat(2,1fr); }
+  .stack { display:grid; justify-items:center; gap:14px; }
+  .cue { min-height:30px; padding:3px 14px; border-radius:99px; font-size:17px; font-weight:600; }
+  .cue[data-rule="0"] { background:color-mix(in srgb, var(--ink2) 18%, transparent); color:var(--ink2); }
+  .cue[data-rule="1"] { background:color-mix(in srgb, var(--ink3) 18%, transparent); color:var(--ink3); }
+  .cue:empty { visibility:hidden; }
+  .sacc { position:relative; width:100%; height:150px; cursor:pointer; }
+  .sacc i { position:absolute; top:50%; border-radius:50%; transform:translate(-50%,-50%); }
+  .sacc .fix { left:50%; width:10px; height:10px; background:var(--text2); }
+  .sacc .dot { width:44px; height:44px; background:var(--text); visibility:hidden; }
+  .sacc .dot.l { left:12%; } .sacc .dot.r { left:88%; }
+  .stage[data-side=l] .dot.l, .stage[data-side=r] .dot.r { visibility:visible; }
+  .fresh .sacc, .fresh .stack { display:none; }
   .shape { width:148px; height:148px; }
   .shape.go { border-radius:50%; background:var(--ok-fill); }
   .shape.nogo { border-radius:28px; background:var(--bad-fill); }
@@ -303,6 +316,7 @@
     h1 { font-size:26px; }
     .picker { display:flex; gap:6px; overflow-x:auto; margin:0 -16px 18px; padding:4px 16px 8px; scrollbar-width:none; transition:opacity .2s; }
     .picker::-webkit-scrollbar { display:none; }
+    .pcat { flex:none; align-self:center; padding:0 0 0 8px; font-size:12px; color:var(--text2); } .pcat:first-child { padding-left:0; }
     .picker button { flex:none; height:34px; padding:0 14px; border:0; border-radius:99px; background:var(--sheen), var(--glass); font-size:14px; cursor:pointer;
                      -webkit-backdrop-filter:saturate(180%) blur(28px); backdrop-filter:saturate(180%) blur(28px);
                      box-shadow:inset 0 .5px 0 var(--hi), inset 0 0 0 .5px var(--ring), 0 6px 18px -8px var(--drop); transition:transform .35s var(--spring); }
@@ -353,7 +367,6 @@
   <aside class="side">
     <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent-fill)"/><circle cx="16" cy="16" r="7.6" fill="none" stroke="var(--on-accent)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="38.2 9.6" transform="rotate(-62 16 16)"/><circle cx="16" cy="16" r="2.7" fill="var(--on-accent)"/></svg>Reflex Lab</div>
     <i class="ind" id="ind"></i>
-    <div class="cap">训练</div>
     <div id="sideDrills"></div>
     <div class="cap">数据</div>
     <button class="nav" data-go="stats"><svg class="ic" viewBox="0 0 20 20"><path d="M4 16.5V10M10 16.5V4M16 16.5v-9"/></svg>记录与统计</button>
@@ -541,7 +554,7 @@ const INKS = ['红', '绿', '蓝', '紫'];
 const MARK = { keep: '经典', dim: '变暗', hide: '消失' };
 const DR = {
   schulte: {
-    name: '舒尔特方格', unit: '秒', dp: 2, higher: false,
+    name: '舒尔特方格', cat: 'attention', unit: '秒', dp: 2, higher: false,
     blurb: '按 1、2、3… 的顺序点完所有数字。眼睛盯住中心，用余光去找。',
     note: '经典玩法里数字点对后不会变化。变暗和消失更容易，成绩分开统计。',
     icon: '<path d="M3.5 3.5h13v13h-13zM3.5 7.8h13M3.5 12.2h13M7.8 3.5v13M12.2 3.5v13"/>',
@@ -576,7 +589,7 @@ const DR = {
     },
   },
   stroop: {
-    name: '斯特鲁普', unit: '毫秒', higher: false,
+    name: '斯特鲁普', cat: 'inhibit', unit: '毫秒', higher: false,
     blurb: '选出字的颜色，忽略字的意思。共 30 题。',
     note: '键盘：<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> 对应下方四个颜色。成绩是答对题目的反应时间中位数。',
     icon: '<path d="M10 3c2.8 3.3 4.5 5.7 4.5 8a4.5 4.5 0 0 1-9 0C5.500 8.700 7.200 6.300 10 3z"/>',
@@ -607,7 +620,7 @@ const DR = {
     },
   },
   gonogo: {
-    name: 'Go/No-Go', unit: '毫秒', higher: false,
+    name: 'Go/No-Go', cat: 'inhibit', unit: '毫秒', higher: false,
     blurb: '绿色圆形出现时尽快反应。红色方形出现时不要动。共 40 次。',
     note: '键盘：<kbd>空格</kbd>。也可以点击或轻触上方区域。d′ 衡量你区分两种信号的能力，越高越好。',
     icon: '<circle cx="10" cy="10" r="6.5"/><path d="m5.4 14.600 9.200-9.200"/>',
@@ -645,7 +658,7 @@ const DR = {
     },
   },
   nback: {
-    name: 'N-back', unit: '%', higher: true,
+    name: 'N-back', cat: 'memory', unit: '%', higher: true,
     blurb: '当前字母和 N 个之前的字母相同时反应，不同则不动。',
     note: '键盘：<kbd>空格</kbd>。也可以点击或轻触上方区域。每个字母显示半秒，间隔 2.5 秒，计分 20 个。',
     icon: '<rect x="3.500" y="6.500" width="10" height="10" rx="2"/><path d="M7 6.500v-1a2 2 0 0 1 2-2h5.500a2 2 0 0 1 2 2V11a2 2 0 0 1-2 2h-1"/>',
@@ -675,7 +688,7 @@ const DR = {
     },
   },
   reaction: {
-    name: '反应速度', unit: '毫秒', higher: false,
+    name: '反应速度', cat: 'speed', unit: '毫秒', higher: false,
     blurb: '画面变绿的瞬间点击。连续 5 次，取平均值。',
     note: '键盘：<kbd>空格</kbd>。也可以点击或轻触上方区域。变绿前按下算抢按，该次重来。显示器和浏览器本身有十几毫秒延迟，数值只适合和自己比较。',
     icon: '<path d="M11 2.800 4.800 11.200h4.800L9 17.200l6.200-8.400h-4.800z"/>',
@@ -704,9 +717,109 @@ const DR = {
       arm();
     },
   },
+  sart: {
+    name: '持续注意', cat: 'attention', unit: '%', higher: true,
+    blurb: '数字一个接一个出现，每个都按，只有 3 不按。共 60 个，约 70 秒。',
+    note: '键盘：<kbd>空格</kbd>。也可以点击或轻触上方区域。节奏单调，人会不知不觉按成习惯，然后在 3 上按错。成绩是整体正确率。',
+    icon: '<circle cx="10" cy="10" r="6.5"/><path d="M10 6.300V10l2.600 1.600"/>',
+    stage: '<div class="letter"></div>',
+    start(r) {
+      const N = 60, STOP = 7, el = $('.letter', r.stage), rts = [];
+      // 7 threes, never first, never two in a row; the rest are any other digit.
+      const seq = Array.from({ length: N }, () => { const d = 1 + rnd(8); return d >= 3 ? d + 1 : d; });
+      shuffle([...Array((N - 2) / 2).keys()]).slice(0, STOP).forEach(j => { seq[2 + j * 2] = 3; });
+      let i = 0, pressed = false, t0 = 0, open = false, fa = 0, miss = 0;
+      const step = () => {
+        if (i === N) {
+          const hit = N - STOP - miss, cr = STOP - fa, dp = S.dprime(hit, miss, fa, cr);
+          return finish(Math.round((hit + cr) / N * 100), (hit + cr) / N,
+            [['在 3 上忍住', `${cr} / ${STOP}`], ['漏按', miss + ' 次'], ['反应中位数', rts.length ? Math.round(S.median(rts)) + ' 毫秒' : '无'], ['辨别力 d′', dp.toFixed(2)]],
+            { trials: rts.map(Math.round), misses: miss, falseAlarms: fa, dprime: +dp.toFixed(3) });
+        }
+        pressed = false; open = false; r.progress(i / N);
+        present(() => { el.textContent = seq[i]; t0 = now(); open = true; later(() => { el.textContent = ''; }, 250); }, ts => { if (open) t0 = ts; });
+        later(() => { if (!pressed && seq[i] !== 3) miss++; i++; step(); }, 1150);
+      };
+      r.onTap = (t = now()) => {
+        if (pressed || !open) return;
+        pressed = true;
+        if (seq[i] === 3) { fa++; flash(r.stage, 'bad'); } else { rts.push(Math.max(0, t - t0)); buzz(8); } // no flash on a correct press: 53 of them would be noise
+      };
+      r.onKey = (k, t) => { if (k === ' ') r.onTap(t); };
+      later(step, 600);
+    },
+  },
+  antisaccade: {
+    name: '反向眼跳', cat: 'inhibit', unit: '毫秒', higher: false,
+    blurb: '盯住中间的点。圆点在哪一侧闪现，就点相反的一侧。共 30 次。',
+    note: '键盘：<kbd>←</kbd> <kbd>→</kbd>。手机上点舞台的左半边或右半边。眼睛会本能地看向圆点，要压住它。成绩是答对的反应时间中位数。',
+    icon: '<circle cx="10" cy="10" r="1.700"/><circle cx="15.500" cy="10" r="1.700" fill="currentColor"/><path d="M7 10H3.200M5.200 7.800 3 10l2.200 2.200"/>',
+    stage: '<div class="sacc"><i class="fix"></i><i class="dot l"></i><i class="dot r"></i></div>',
+    start(r) {
+      const N = 30, rts = [];
+      let i = 0, side = '', t0 = 0, early = 0, wrong = 0, slow = 0, timer = 0;
+      const close = () => { clearTimeout(timer); side = ''; r.stage.removeAttribute('data-side'); r.progress(++i / N); later(next, 500); };
+      const next = () => {
+        if (i === N) return rts.length
+          ? finish(Math.round(S.median(rts)), rts.length / N, [['正确', `${rts.length} / ${N}`], ['点错方向', wrong + ' 次'], ['超时', slow + ' 次'], ['抢按', early + ' 次']], { trials: rts.map(Math.round), errors: wrong, early })
+          : abort('没有答对的，这次不记录。');
+        later(() => {
+          const sd = Math.random() < 0.5 ? 'l' : 'r';
+          present(() => { side = sd; r.stage.dataset.side = sd; t0 = now(); timer = later(() => { slow++; flash(r.stage, 'bad'); close(); }, 1200); }, ts => { if (side === sd) t0 = ts; });
+        }, 700 + rnd(900));
+      };
+      const answer = (to, t) => {
+        if (!side) { early++; return flash(r.stage, 'bad'); }
+        if (t - t0 < ANTICIPATION) early++, flash(r.stage, 'bad');
+        else if (to === side) wrong++, flash(r.stage, 'bad'); // went where the dot is: the reflex won
+        else rts.push(t - t0), flash(r.stage, 'ok');
+        close();
+      };
+      r.onTap = (t = now(), e) => { const b = r.stage.getBoundingClientRect(); answer(e && e.clientX > b.left + b.width / 2 ? 'r' : 'l', t); };
+      r.onKey = (k, t) => { if (k === 'ArrowLeft' || k === 'ArrowRight') answer(k === 'ArrowLeft' ? 'l' : 'r', t); };
+      next();
+    },
+  },
+  taskswitch: {
+    name: '任务切换', cat: 'switch', unit: '毫秒', higher: false,
+    blurb: '看提示换规则：“奇偶”时判断数字是奇是偶，“大小”时判断它比 5 小还是大。共 40 题。',
+    note: '键盘：<kbd>1</kbd> 左，<kbd>2</kbd> 右。规则随机更换。成绩是答对题目的反应时间中位数；切换代价是换规则那一题比不换的慢多少。',
+    icon: '<path d="M4 7h11.500M12.800 4.300 15.500 7l-2.700 2.700M16 13H4.500M7.200 10.300 4.500 13l2.700 2.700"/>',
+    stage: '<div class="stack"><div class="cue"></div><div class="word"></div></div>',
+    after: '<div class="answers two"><button class="btn" data-ans="0">奇 · 小<kbd>1</kbd></button><button class="btn" data-ans="1">偶 · 大<kbd>2</kbd></button></div>',
+    start(r) {
+      const N = 40, w = $('.word', r.stage), cue = $('.cue', r.stage), stay = [], sw = [];
+      let i = 0, rule = rnd(2), right = 0, t0 = 0, open = false, changed = false, ok = 0;
+      const next = () => {
+        if (i === N) {
+          const all = stay.concat(sw);
+          if (!all.length) return abort('没有答对的题，这次不记录。');
+          const cost = stay.length && sw.length ? Math.round(S.median(sw) - S.median(stay)) : null;
+          return finish(Math.round(S.median(all)), ok / N, [['正确', `${ok} / ${N}`], ['切换代价', cost === null ? '无' : cost + ' 毫秒']], { trials: all.map(Math.round), switchCost: cost });
+        }
+        changed = i > 0 && Math.random() < 0.5; if (changed) rule = 1 - rule;
+        const d = [1, 2, 3, 4, 6, 7, 8, 9][rnd(8)];
+        right = rule === 0 ? +(d % 2 === 0) : +(d > 5);
+        present(() => { cue.textContent = rule === 0 ? '奇偶' : '大小'; cue.dataset.rule = rule; w.textContent = d; t0 = now(); open = true; }, ts => { if (open) t0 = ts; });
+      };
+      r.answer = (k, t = now()) => {
+        if (!open || k > 1) return;
+        open = false;
+        if (k === right) { ok++; if (i > 0) (changed ? sw : stay).push(Math.max(0, t - t0)); else stay.push(Math.max(0, t - t0)); }
+        flash(r.stage, k === right ? 'ok' : 'bad');
+        r.progress(++i / N); w.textContent = '';
+        later(next, 380);
+      };
+      r.onKey = (k, t) => { if (k === '1' || k === '2') r.answer(+k - 1, t); };
+      later(next, 700);
+    },
+  },
 };
+// Groups, in the order they are listed. A drill's `cat` picks its group.
+const CATS = [['attention', '注意'], ['inhibit', '抑制'], ['switch', '灵活'], ['memory', '记忆'], ['speed', '速度']];
 const ANTICIPATION = 100; // ms. Nobody reacts to a visual signal faster than this; such a press was a guess.
-const IDS = Object.keys(DR);
+const IDS = CATS.flatMap(([c]) => Object.keys(DR).filter(id => DR[id].cat === c));
+const inCat = c => IDS.filter(id => DR[id].cat === c);
 IDS.forEach(id => { DR[id].opts = DR[id].opts || []; });
 
 function genSeq(n, len, rate = 0.3) {
@@ -739,8 +852,8 @@ const flash = (el, cls) => { buzz(cls === 'bad' ? 28 : 8); el.classList.add(cls)
 const kv = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
 
 // ---------- Build the drill views ----------
-$('#sideDrills').innerHTML = IDS.map(id => `<button class="nav" data-go="${id}"><svg class="ic" viewBox="0 0 20 20">${DR[id].icon}</svg>${DR[id].name}</button>`).join('');
-$('#picker').innerHTML = IDS.map(id => `<button data-go="${id}">${DR[id].name}</button>`).join('');
+$('#sideDrills').innerHTML = CATS.map(([c, n]) => `<div class="cap">${n}</div>` + inCat(c).map(id => `<button class="nav" data-go="${id}"><svg class="ic" viewBox="0 0 20 20">${DR[id].icon}</svg>${DR[id].name}</button>`).join('')).join('');
+$('#picker').innerHTML = CATS.map(([c, n]) => `<span class="pcat">${n}</span>` + inCat(c).map(id => `<button data-go="${id}">${DR[id].name}</button>`).join('')).join('');
 $('#drillViews').innerHTML = IDS.map(id => { const d = DR[id]; return `
   <section class="view drill fresh" id="v-${id}">
     <h1>${d.name}</h1>
@@ -763,7 +876,7 @@ IDS.forEach(id => {
   $('.start', v).onclick = () => start(id);
   $('.stop', v).onclick = stop;
   $$('select[data-opt]', v).forEach(s => { s.value = opt(id, s.dataset.opt); s.onchange = () => { setPref(id + '.' + s.dataset.opt, s.value); paintIdle(id); }; });
-  st.addEventListener('pointerdown', e => { if (run && run.stage === st && run.onTap) { e.preventDefault(); run.onTap(stamp(e)); } });
+  st.addEventListener('pointerdown', e => { if (run && run.stage === st && run.onTap) { e.preventDefault(); run.onTap(stamp(e), e); } });
   $$('[data-ans]', v).forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if (run && run.answer) run.answer(+b.dataset.ans, stamp(e)); }));
 });
 
@@ -785,7 +898,7 @@ function endRun() {
   $('.progress i', v).style.transform = '';
   $('.count', st).hidden = true; document.body.classList.remove('in-run');
   st.removeAttribute('data-s'); st.classList.remove('ok', 'bad');
-  $$('.grid, .word, .letter, .msg', st).forEach(e => { e.textContent = ''; });
+  $$('.grid, .word, .letter, .msg, .cue', st).forEach(e => { e.textContent = ''; }); st.removeAttribute('data-side');
   $$('.shape', st).forEach(e => { e.className = 'shape'; });
   showUpdate();
 }
@@ -1029,7 +1142,7 @@ addEventListener('keydown', e => {
     const which = binding, other = which === 'keyRestart' ? 'keyStop' : 'keyRestart';
     binding = null;
     if (k === 'Escape') $('#bindNote').innerHTML = BIND_HINT;
-    else if (k === ' ' || '1234'.includes(k) || ['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'Enter', 'CapsLock'].includes(k)) $('#bindNote').textContent = '这个键用于作答或系统操作，不能绑定。请再点一次并换一个键。';
+    else if (k === ' ' || '1234'.includes(k) || k === 'ArrowLeft' || k === 'ArrowRight' || ['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'Enter', 'CapsLock'].includes(k)) $('#bindNote').textContent = '这个键用于作答或系统操作，不能绑定。请再点一次并换一个键。';
     else if (k === prefs[other]) $('#bindNote').textContent = '这个键已经绑定到另一个操作。请再点一次并换一个键。';
     else { setPref(which, k); $('#bindNote').innerHTML = BIND_HINT; }
     return paintKeys();
@@ -1088,7 +1201,7 @@ async function renderStats() {
   const turn = ++statsTurn, all = await rowsAll().catch(() => []);
   if (turn !== statsTurn) return; // a newer render started while this one was reading
   const sd = $('#stDrill'), sc = $('#stCfg');
-  if (!sd.options.length) IDS.forEach(id => sd.add(new Option(DR[id].name, id)));
+  if (!sd.options.length) sd.innerHTML = CATS.map(([c, n]) => `<optgroup label="${n}">${inCat(c).map(id => `<option value="${id}">${DR[id].name}</option>`).join('')}</optgroup>`).join('');
   const id = IDS.includes(prefs.statDrill) ? prefs.statDrill : prefs.last in DR ? prefs.last : IDS[0];
   sd.value = id;
   const d = DR[id], u = d.unit, mine = all.filter(r => r.drill === id), cfgs = [...new Set(mine.map(r => r.cfg))];

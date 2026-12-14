@@ -44,6 +44,12 @@ const sw = await p.ev(`(async () => {
   tab.click(); o.tabStill = FT.view === 'settings';
   o.lock = getComputedStyle(document.documentElement).overscrollBehaviorY;
   FT.go(ids[0]); return o; })()`);
+// Install offer: shown when the browser says the app can be installed, "稍后" is remembered.
+const inst = await p.ev(`(() => { const t = document.querySelector('#toast'), fire = () => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.prompted = true; }; dispatchEvent(e); };
+  localStorage.removeItem('ft-noinstall'); fire(); const o = { shown: t.classList.contains('on') && t.textContent.includes('安装') };
+  document.querySelector('#toastGo').click(); o.prompted = window.prompted === true && !t.classList.contains('on');
+  fire(); document.querySelector('#toastLater').click(); fire(); o.remembered = !t.classList.contains('on'); localStorage.removeItem('ft-noinstall'); return o; })()`);
+assert.deepEqual(inst, { shown: true, prompted: true, remembered: true });
 console.log(JSON.stringify(sw));
 assert.deepEqual(sw, { next: true, back: true, wall: true, short: true, twice: true, tapWins: true, heldInRun: true, tabDown: true, tabStill: true, lock: 'none' });
 assert.equal(cd.id, 'reaction'); assert.equal(cd.hidden, false); assert.match(cd.text, /^0\.[1-5]$/); assert.equal(cd.msg, ''); assert.equal(cd.msgAfterTap, ''); assert.equal(cd.spaceHeld, true);

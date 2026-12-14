@@ -1195,12 +1195,28 @@ $('#selCount').onchange = e => setPref('countdown', +e.target.value);
 // ---------- New version ----------
 // The service worker answers from its cache and refreshes it in the background. When the refreshed page differs it
 // tells us, and we offer a reload. Never interrupts a run: the notice waits until the run ends.
-let updateReady = false;
-function showUpdate() { if (updateReady && !run) $('#toast').classList.add('on'); }
+// One notice bar, two uses: a new version is ready (wins), or the browser offers to install the app (Chrome and Edge on
+// Windows, macOS, Linux and Android fire beforeinstallprompt; Safari and Firefox never do). A browser only opens its install
+// dialog from a click, so the bar asks first. "稍后" on the install offer is remembered; the offer never shows during a run.
+let updateReady = false, installEvt = null;
+function showUpdate() {
+  const kind = updateReady ? 'update' : installEvt && !localStorage.getItem('ft-noinstall') ? 'install' : null, t = $('#toast');
+  if (!kind || run) return;
+  t.dataset.kind = kind; $('span', t).textContent = kind === 'update' ? '有新版本' : '安装到桌面，离线也能用';
+  $('#toastGo').textContent = kind === 'update' ? '刷新' : '安装'; t.classList.add('on');
+}
 addEventListener('ft-update', () => { updateReady = true; showUpdate(); });
 if (window.ftUpdate) { updateReady = true; }
-$('#toastGo').onclick = () => location.reload();
-$('#toastLater').onclick = () => { updateReady = false; $('#toast').classList.remove('on'); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showUpdate(); });
+addEventListener('appinstalled', () => { installEvt = null; $('#toast').classList.remove('on'); });
+$('#toastGo').onclick = () => {
+  if ($('#toast').dataset.kind === 'update') return location.reload();
+  $('#toast').classList.remove('on'); installEvt.prompt(); installEvt = null;
+};
+$('#toastLater').onclick = () => {
+  if ($('#toast').dataset.kind === 'update') updateReady = false; else try { localStorage.setItem('ft-noinstall', '1'); } catch {}
+  $('#toast').classList.remove('on'); showUpdate();
+};
 
 const NUMS = ['errors', 'misses', 'falseAlarms', 'hits', 'fouls', 'dprime'];
 function clean(r) { // accept only known fields with the right types

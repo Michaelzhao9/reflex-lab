@@ -28,7 +28,7 @@ await p.send('Page.navigate', { url: 'http://localhost:8765/reflex-lab/' }); awa
 assert.equal(await p.ev(`document.title + '|' + typeof FT.start`), 'Reflex Lab|function', 'the app survives a visit to its manifest');
 
 // Update: the first load after a release still shows the cached page and offers a reload; the reload shows the new page.
-const url0 = 'http://localhost:8765/reflex-lab/', toast = `document.querySelector('#toast').classList.contains('on')`, isNew = `[...document.childNodes].some(n => n.nodeType === 8 && n.data.includes('release-2'))` // a comment after </html> hangs off the document;
+const url0 = 'http://localhost:8765/reflex-lab/', toast = `!!document.querySelector('#toast.on[data-kind=update]')`, isNew = `[...document.childNodes].some(n => n.nodeType === 8 && n.data.includes('release-2'))` // a comment after </html> hangs off the document;
 assert.equal(await p.ev(toast), false, 'no offer when nothing changed');
 published = '<!-- release-2 -->';
 await p.send('Page.navigate', { url: url0 }); await p.sleep(1500);

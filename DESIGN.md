@@ -43,3 +43,14 @@ Apple system-app restraint (user-pinned: "苹果质感"). Calm neutral surfaces,
 - **Records:** the view appears first; the statistics are computed on the next frame.
 - **Swipe:** on touch, a sideways drag on a drill view follows the finger 1:1 and moves to the previous or next drill on distance or speed. The first and last drill resist. Off during a run, on buttons and selects, and within 24 px of the screen edges.
 - **Scroll:** the page never rubber-bands or pulls to refresh (`overscroll-behavior: none`); it moves only when there is more to see. During a run the stage ignores zooming and sideways panning; vertical scrolling stays, because a 7x7 grid is taller than a small phone.
+
+## Additions (2026-12-13, Liquid Glass pass)
+
+Follows the `apple-liquid-glass` skill (xenitV1/liquid-glass-skill, MIT).
+
+- **Two layers.** Glass is for controls and navigation only: buttons, selects, the drill picker, the tab bar, the new-version notice. Lists, panels and the stage are opaque again.
+- **Regular glass recipe.** A 0.72 tint (light `252,252,254`, dark `58,58,64`), `saturate(180%) blur(28px)`, a half-pixel top highlight and inner ring, a soft sheen over the top third, and a rim that is bright upper-left, faint on the sides and brighter again lower-right. The two-tone gloss from the earlier pass is gone.
+- **Colour is rationed.** Only the primary action in a bar is tinted, on its background.
+- **Refraction.** In Chromium engines (desktop Chrome and Edge, Android) the rim of the tab bar, the picker chips and the start and stop buttons bends what is behind it, through the skill's `refraction.js` (inlined at the end of `index.html`). Safari, all iPhone browsers and Firefox cannot run it and show the same glass without the bend. Off under reduced transparency.
+- **Light behind the glass** is lowered to a quiet level; the fields are there so the blur has something to pick up.
+- **Fallbacks:** reduced transparency, and browsers with no `backdrop-filter`, get opaque fills.
